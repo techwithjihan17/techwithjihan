@@ -29,8 +29,6 @@
     return "https://wa.me/" + encodeURIComponent(num) + "?text=" + encodeURIComponent(text);
   }
 
-  // Price-based smart bargain limit for Second-Hand Phones only.
-  // Higher phone price allows a proportionally larger discount within safe limits.
   function calcBargainRule(price) {
     var p = Math.max(500, Number(price) || 0);
     var maxCut = 300;
@@ -45,55 +43,88 @@
     }
     maxCut = Math.max(200, Math.round(maxCut / 50) * 50);
     var minAllowed = Math.max(500, p - maxCut);
-    return {
-      price: p,
-      maxCut: maxCut,
-      minAllowed: minAllowed
-    };
+    return { price: p, maxCut: maxCut, minAllowed: minAllowed };
   }
 
-  function isSecondHandPhone(item) {
-    var cat = String((item && item.category) || "").toLowerCase();
-    return (
-      cat.indexOf("second") !== -1 ||
-      cat.indexOf("used") !== -1 ||
-      cat.indexOf("refurb") !== -1 ||
-      cat.indexOf("pre-owned") !== -1 ||
-      cat === "phones" ||
-      cat === "phone"
-    );
+  function normalizePhotos(item) {
+    if (Array.isArray(item.photos) && item.photos.length) {
+      return item.photos.filter(Boolean);
+    }
+    if (typeof item.photos === "string" && item.photos.trim()) {
+      try {
+        var parsed = JSON.parse(item.photos);
+        if (Array.isArray(parsed) && parsed.length) return parsed.filter(Boolean);
+      } catch (e) {}
+      return item.photos.split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+    return ["logo.png"];
   }
 
   function classifyBucket(item) {
     var cat = String((item && item.category) || "").toLowerCase();
     var title = String((item && item.title) || "").toLowerCase();
-    if (isSecondHandPhone(item)) return "phones";
-    if (cat.indexOf("cover") !== -1 || cat.indexOf("case") !== -1 || title.indexOf("cover") !== -1 || title.indexOf("case") !== -1) {
+
+    if (
+      cat.indexOf("cover") !== -1 ||
+      cat.indexOf("case") !== -1 ||
+      cat.indexOf("back") !== -1 ||
+      title.indexOf("cover") !== -1 ||
+      title.indexOf("case") !== -1
+    ) {
       return "covers";
     }
-    return "accessories";
+
+    if (
+      cat.indexOf("accessor") !== -1 ||
+      cat.indexOf("charger") !== -1 ||
+      cat.indexOf("cable") !== -1 ||
+      cat.indexOf("ear") !== -1 ||
+      cat.indexOf("bud") !== -1 ||
+      cat.indexOf("glass") !== -1 ||
+      cat.indexOf("guard") !== -1
+    ) {
+      return "accessories";
+    }
+
+    return "phones";
   }
 
-  // Theme handling (persisted locally + respects site_settings default)
-  var savedTheme = localStorage.getItem("twj_theme");
-  if (savedTheme === "light") {
+  function setMode(mode) {
+    document.querySelectorAll(".mode-btn").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+    });
+    if ($("view-buy")) $("view-buy").style.display = mode === "buy" ? "" : "none";
+    if ($("view-sell")) $("view-sell").style.display = mode === "sell" ? "" : "none";
+    if ($("view-repair")) $("view-repair").style.display = mode === "repair" ? "" : "none";
+  }
+
+  document.querySelectorAll(".mode-btn").forEach(function (btn) {
+    btn.onclick = function () {
+      setMode(btn.getAttribute("data-mode"));
+    };
+  });
+
+  document.querySelectorAll("[data-jump]").forEach(function (chip) {
+    chip.onclick = function () {
+      setMode("buy");
+      document.querySelectorAll("[data-jump]").forEach(function (c) { c.classList.remove("on"); });
+      chip.classList.add("on");
+      var target = document.querySelector(chip.getAttribute("data-jump"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+  });
+
+  if (localStorage.getItem("twj_theme") === "light") {
     document.body.classList.add("light");
   }
   var themeBtn = $("tt");
-  function syncThemeLabel() {
-    if (!themeBtn) return;
-    themeBtn.textContent = document.body.classList.contains("light") ? "Dark Mode" : "Light Mode";
-  }
-  syncThemeLabel();
   if (themeBtn) {
     themeBtn.onclick = function () {
       document.body.classList.toggle("light");
       localStorage.setItem("twj_theme", document.body.classList.contains("light") ? "light" : "dark");
-      syncThemeLabel();
     };
   }
 
-  // Supabase client setup
   var sb = null;
   if (window.supabase && window.CFG && window.CFG.supabaseUrl && window.CFG.supabaseKey) {
     sb = window.supabase.createClient(window.CFG.supabaseUrl, window.CFG.supabaseKey);
@@ -128,11 +159,11 @@
   }
 
   function renderCard(item, allowBargain) {
-    var photos = Array.isArray(item.photos) && item.photos.length ? item.photos : ["logo.png"];
+    var photos = normalizePhotos(item);
     var soldBadge = item.status === "sold" ? '<span class="sold">Sold</span>' : "";
     var rule = allowBargain ? calcBargainRule(item.price) : null;
     var bargainLine = allowBargain
-      ? '<div class="bargain-hint">Bargain allowed up to ' + rs(rule.minAllowed) + " (max -" + rs(rule.maxCut) + ")</div>"
+      ? '<div class="bargain-hint">Min offer: ' + rs(rule.minAllowed) + "</div>"
       : "";
     var bargainBtn = allowBargain
       ? '<button type="button" class="btn sm bargain-btn" data-bargain="' + esc(item.id) + '">Bargain</button>'
@@ -146,12 +177,12 @@
         "</div>" +
         '<div class="card-body">' +
           '<h3 class="card-title">' + esc(item.title) + "</h3>" +
-          '<div class="card-meta">' + esc(item.brand || "") + (item.condition ? " &middot; " + esc(item.condition) : "") + "</div>" +
+          '<div class="card-meta">' + esc(item.brand || item.category || "") + "</div>" +
           bargainLine +
           '<div class="pr">' + rs(item.price) + "</div>" +
         "</div>" +
         '<div class="card-actions">' +
-          '<button type="button" class="btn o sm" data-view="' + esc(item.id) + '">Details</button>' +
+          '<button type="button" class="btn o sm" data-view="' + esc(item.id) + '">View</button>' +
           bargainBtn +
         "</div>" +
       "</article>"
@@ -161,32 +192,31 @@
   function openProductModal(item) {
     var dlg = $("dlg");
     if (!dlg || !item) return;
-    var photos = Array.isArray(item.photos) && item.photos.length ? item.photos : ["logo.png"];
-    $("dlg-title").textContent = item.title || "Product";
+    var photos = normalizePhotos(item);
+    $("dlg-title").textContent = item.title || "Details";
     var galHtml = photos.map(function (src) {
       return '<img src="' + esc(src) + '" alt="' + esc(item.title) + '">';
     }).join("");
-    var waMsg = "Hi Tech with Jihan, I am interested in: " + item.title + " (" + rs(item.price) + ")";
+    var waMsg = "Hi Tech with Jihan, interested in: " + item.title + " (" + rs(item.price) + ")";
     $("dlg-body").innerHTML =
       '<div class="gal">' + galHtml + "</div>" +
       '<p class="pr">' + rs(item.price) + "</p>" +
-      '<p class="mu">' + esc(item.specs || item.description || "Quality-checked item available at store.") + "</p>" +
-      '<a class="btn" target="_blank" rel="noopener" href="' + esc(waUrl(waMsg)) + '">Enquire on WhatsApp</a>';
+      '<p class="mu">' + esc(item.specs || item.description || "") + "</p>" +
+      '<a class="btn" target="_blank" rel="noopener" href="' + esc(waUrl(waMsg)) + '">WhatsApp</a>';
     if (typeof dlg.showModal === "function") dlg.showModal();
   }
 
   function openBargainModal(item) {
-    if (!item || !isSecondHandPhone(item)) return;
+    if (!item) return;
     activeBargainItem = item;
     var rule = calcBargainRule(item.price);
     activeMinOffer = rule.minAllowed;
 
     var dlg = $("bargain-dlg");
     $("bg-summary").innerHTML =
-      "<strong>" + esc(item.title) + "</strong> &middot; Listed Price: <strong>" + rs(item.price) + "</strong>";
+      "<strong>" + esc(item.title) + "</strong> &middot; Price: <strong>" + rs(item.price) + "</strong>";
     $("bg-limit-info").innerHTML =
-      "Price-based bargain limit: Offer can be up to <strong>" + rs(rule.maxCut) + "</strong> lower. " +
-      "Minimum allowed offer for this phone is <strong>" + rs(rule.minAllowed) + "</strong>.";
+      "Max cut: <strong>" + rs(rule.maxCut) + "</strong> &middot; Min offer: <strong>" + rs(rule.minAllowed) + "</strong>";
 
     var offerInput = $("bg-offer");
     offerInput.min = String(rule.minAllowed);
@@ -216,14 +246,13 @@
 
     var buckets = { phones: [], covers: [], accessories: [] };
     filtered.forEach(function (item) {
-      var b = classifyBucket(item);
-      buckets[b].push(item);
+      buckets[classifyBucket(item)].push(item);
     });
 
     var map = [
-      { key: "phones", grid: "grid-phones", msg: "msg-phones", count: "count-phones", empty: "No second-hand phones match right now.", bargain: true },
-      { key: "covers", grid: "grid-covers", msg: "msg-covers", count: "count-covers", empty: "No phone covers match right now.", bargain: false },
-      { key: "accessories", grid: "grid-accessories", msg: "msg-accessories", count: "count-accessories", empty: "No phone accessories match right now.", bargain: false }
+      { key: "phones", grid: "grid-phones", msg: "msg-phones", count: "count-phones", empty: "No items.", bargain: true },
+      { key: "covers", grid: "grid-covers", msg: "msg-covers", count: "count-covers", empty: "No items.", bargain: false },
+      { key: "accessories", grid: "grid-accessories", msg: "msg-accessories", count: "count-accessories", empty: "No items.", bargain: false }
     ];
 
     map.forEach(function (cfg) {
@@ -231,7 +260,7 @@
       var gridEl = $(cfg.grid);
       var msgEl = $(cfg.msg);
       var countEl = $(cfg.count);
-      if (countEl) countEl.textContent = items.length + (items.length === 1 ? " item" : " items");
+      if (countEl) countEl.textContent = String(items.length);
       if (gridEl) gridEl.innerHTML = items.map(function (it) { return renderCard(it, cfg.bargain); }).join("");
       if (msgEl) msgEl.textContent = items.length ? "" : cfg.empty;
     });
@@ -245,7 +274,6 @@
       if (found) openProductModal(found);
       return;
     }
-
     var bgBtn = ev.target.closest("[data-bargain]");
     if (bgBtn) {
       var bid = bgBtn.getAttribute("data-bargain");
@@ -275,27 +303,22 @@
       var listedPrice = Number(activeBargainItem.price || 0);
 
       if (offerVal < activeMinOffer) {
-        $("bg-err").textContent =
-          "Offer too low! Minimum allowed offer for this phone is " + rs(activeMinOffer) + ".";
+        $("bg-err").textContent = "Min allowed offer is " + rs(activeMinOffer) + ".";
         return;
       }
       if (offerVal > listedPrice) {
-        $("bg-err").textContent =
-          "Your offer is higher than listed price (" + rs(listedPrice) + ").";
+        $("bg-err").textContent = "Offer exceeds listed price (" + rs(listedPrice) + ").";
         return;
       }
 
       $("bg-err").textContent = "";
-      var cname = $("bg-name").value.trim();
-      var cphone = $("bg-phone").value.trim();
       var msg =
-        "Hi Tech with Jihan, Smart Bargain Offer:\n" +
-        "Phone: " + activeBargainItem.title + "\n" +
-        "Listed Price: " + rs(listedPrice) + "\n" +
-        "My Offer: " + rs(offerVal) + "\n" +
-        "Name: " + cname + "\n" +
-        "Phone: " + cphone;
-
+        "Bargain Offer\n" +
+        "Item: " + activeBargainItem.title + "\n" +
+        "Price: " + rs(listedPrice) + "\n" +
+        "Offer: " + rs(offerVal) + "\n" +
+        "Name: " + $("bg-name").value.trim() + "\n" +
+        "Phone: " + $("bg-phone").value.trim();
       window.open(waUrl(msg), "_blank", "noopener");
       $("bargain-dlg").close();
     };
@@ -307,14 +330,14 @@
       ev.preventDefault();
       var f = new FormData(sellForm);
       var msg =
-        "Hi Tech with Jihan, Sell Phone Request:\n" +
+        "Sell Phone Request\n" +
         "Name: " + f.get("name") + "\n" +
         "Phone: " + f.get("phone") + "\n" +
         "Model: " + f.get("model") + "\n" +
         "Condition: " + f.get("condition") + "\n" +
-        "Expected Price: " + rs(f.get("expected_price")) + "\n" +
+        "Expected: " + rs(f.get("expected_price")) + "\n" +
         "Box/Bill/Charger: " + f.get("accessories") + "\n" +
-        "Details: " + (f.get("note") || "-");
+        "Notes: " + (f.get("note") || "-");
       window.open(waUrl(msg), "_blank", "noopener");
     };
   }
@@ -325,11 +348,12 @@
       ev.preventDefault();
       var f = new FormData(repairForm);
       var msg =
-        "Repair request\nName: " + f.get("name") +
-        "\nPhone: " + f.get("phone") +
-        "\nModel: " + f.get("model") +
-        "\nService: " + f.get("service") +
-        "\nProblem: " + (f.get("problem") || "-");
+        "Repair Request\n" +
+        "Name: " + f.get("name") + "\n" +
+        "Phone: " + f.get("phone") + "\n" +
+        "Model: " + f.get("model") + "\n" +
+        "Service: " + f.get("service") + "\n" +
+        "Problem: " + (f.get("problem") || "-");
       window.open(waUrl(msg), "_blank", "noopener");
     };
   }
