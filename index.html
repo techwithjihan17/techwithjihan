@@ -1,39 +1,254 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tech with Jihan – Mobile Repair, Accessories & Second-Hand Phones</title>
-<meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata."><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"><meta name="google-site-verification" content="NusuhOMm-fjeDkfswBJzd3DPUQuPDu1NBMMC6qmUoLw" /></head><body>
-<header><div class="w nav"><a class="logo" href="#"><img class="mark" alt="Logo" src="logo.png"><span data-s="name">Tech with Jihan</span></a><span style="margin-left:auto"></span><button type="button" class="btn o" id="tt" title="Theme">🖥️</button><a class="btn" id="wa" href="#">WhatsApp</a></div></header>
-<main class="w">
-<section><h1 data-s="tagline" style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1><p class="mu" data-s="sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
-<div class="chips" id="chips"></div>
-<div class="two"><input id="q" type="search" placeholder="Search phones, covers, cables"><select id="sort"><option value="">Newest</option><option value="a">Price: low to high</option><option value="d">Price: high to low</option></select></div></section>
-<section style="padding-top:0"><div class="grid" id="grid"></div><p class="mu" id="msg"></p></section>
-<section id="repair"><h2>Book a repair</h2><p class="mu">Screen, battery, charging, software, hardware. We reply on WhatsApp.</p>
-<form class="box" id="rf"><div class="two"><label>Name<input name="n" required></label><label>Phone<input name="p" type="tel" required></label></div>
-<div class="two"><label>Model<input name="m" required></label><label>Service<select name="s"><option>Screen</option><option>Battery</option><option>Charging</option><option>Software</option><option>Hardware</option><option>Not sure</option></select></label></div>
-<label>Problem<textarea name="d" rows="3"></textarea></label><button class="btn">Send on WhatsApp</button></form></section>
-</main>
-<footer><div class="w"><span data-s="name">Tech with Jihan</span> · <span data-s="address">Hatisala, Six Lane, New Town, Kolkata – 700135</span> · <a data-tel data-s="phone" style="color:inherit" href="tel:+917439096206">+91 74390 96206</a></div></footer>
-<dialog id="dlg"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js"></script>
-<script src="site.js"></script>
-<script>
-var C=window.TWJ,$=function(i){return document.getElementById(i)},P=[],cat="All";
-function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function rs(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
-function wa(t){return "https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent(t)}
-$("wa").href=wa("Hi Tech with Jihan, I have a question.");
-function draw(){var q=$("q").value.toLowerCase(),s=$("sort").value;
-var L=P.filter(function(x){return(cat==="All"||x.category===cat)&&((x.title||"")+" "+(x.brand||"")+" "+(x.category||"")).toLowerCase().indexOf(q)>-1});
-if(s==="a")L.sort(function(a,b){return a.price-b.price});if(s==="d")L.sort(function(a,b){return b.price-a.price});
-$("grid").innerHTML=L.map(function(x){return '<button class="card" data-id="'+x.id+'"><div class="ph">'+(x.photos&&x.photos[0]?'<img loading="lazy" src="'+e(x.photos[0])+'" alt="'+e(x.title)+'">':'📱')+(x.status==="sold"?'<span class="tag">SOLD</span>':'')+'</div><div class="cb"><b>'+e(x.title)+'</b><div class="mu">'+e(x.condition||x.category)+'</div><div class="pr">'+rs(x.price)+'</div></div></button>'}).join("");
-$("msg").textContent=L.length?"":"No items yet. Check back soon or message us on WhatsApp.";
-var cs=["All"].concat(P.map(function(x){return x.category}).filter(function(v,i,a){return v&&a.indexOf(v)===i}));
-$("chips").innerHTML=cs.map(function(c){return '<button class="chip'+(c===cat?' on':'')+'" data-c="'+e(c)+'">'+e(c)+'</button>'}).join("")}
-sb.from("products").select("*").order("created_at",{ascending:false}).then(function(r){P=r.data||[];draw()});
-$("chips").onclick=function(ev){if(ev.target.dataset.c){cat=ev.target.dataset.c;draw()}};$("q").oninput=draw;$("sort").onchange=draw;
-$("grid").onclick=function(ev){var c=ev.target.closest(".card");if(!c)return;var x=P.filter(function(p){return p.id==c.dataset.id})[0],sp=x.specs||{};
-$("dlg").innerHTML='<h2>'+e(x.title)+'</h2><div class="pr">'+rs(x.price)+'</div><div class="gal">'+(x.photos||[]).map(function(u){return '<img src="'+e(u)+'" alt="">'}).join("")+'</div><p class="mu">'+e(x.condition||"")+'</p><div class="spec">'+Object.keys(sp).map(function(k){return '<span class="mu">'+e(k)+'</span><b>'+e(sp[k])+'</b>'}).join("")+'</div><form id="of" style="display:grid;gap:10px;margin-top:14px"><input name="n" placeholder="Your name" required><input name="p" type="tel" placeholder="Phone number" required><button class="btn">'+(x.status==="sold"?'Ask for similar':'Reserve on WhatsApp')+'</button><button type="button" class="btn o" onclick="dlg.close()">Close</button></form><p class="mu">Sold by '+e(S.name)+'.</p>';
-$("dlg").showModal();$("of").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Hi "+S.name+", I am interested in: "+x.title+" ("+rs(x.price)+")\nName: "+f.get("n")+"\nPhone: "+f.get("p")),"_blank")}};
-$("rf").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Repair request\nName: "+f.get("n")+"\nPhone: "+f.get("p")+"\nModel: "+f.get("m")+"\nService: "+f.get("s")+"\nProblem: "+(f.get("d")||"-")),"_blank")};
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tech with Jihan — Mobile Repair, Accessories & Second-Hand Phones</title>
+  <meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata.">
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="w nav">
+    <a class="logo" href="#top">
+      <img class="mark" alt="Logo" src="logo.png">
+      <span data-s="name">Tech with Jihan</span>
+    </a>
+    <nav class="top-links" aria-label="Page sections">
+      <a href="#sec-phones">Second-Hand Phones</a>
+      <a href="#sec-covers">Covers</a>
+      <a href="#sec-accessories">Accessories</a>
+      <a href="#sec-sell">Sell Phone</a>
+      <a href="#sec-repair">Repair</a>
+    </nav>
+    <span class="nav-right">
+      <button type="button" class="btn o" id="tt" title="Theme">Theme</button>
+    </span>
+  </header>
+
+  <main id="top" class="w">
+    <section class="hero">
+      <h1 data-s="tagline" style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1>
+      <p class="mu" data-s="sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
+      <div class="section-jump">
+        <a class="jump-pill" href="#sec-phones">Buy Second-Hand Phones (Bargain)</a>
+        <a class="jump-pill" href="#sec-sell">Sell Your Phone</a>
+        <a class="jump-pill" href="#sec-covers">Phone Covers</a>
+        <a class="jump-pill" href="#sec-accessories">Phone Accessories</a>
+        <a class="jump-pill" href="#sec-repair">Book a Repair</a>
+      </div>
+    </section>
+
+    <section class="toolbar-box">
+      <div class="two">
+        <div>
+          <label for="q">Search across products</label>
+          <input id="q" type="search" placeholder="Search phones, covers, chargers, cables...">
+        </div>
+        <div>
+          <label for="sort">Sort by</label>
+          <select id="sort" value="newest">
+            <option value="newest">Newest</option>
+            <option value="a">Price: Low to High</option>
+            <option value="d">Price: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. SECOND-HAND PHONES (WITH PRICE-BASED SMART BARGAIN) -->
+    <section id="sec-phones" class="cat-section">
+      <div class="sec-head">
+        <div>
+          <h2>Second-Hand Phones</h2>
+          <p class="mu">Tested pre-owned phones — smart price-based bargain enabled on every phone.</p>
+        </div>
+        <span class="badge-pill" id="count-phones">0 items</span>
+      </div>
+      <div id="grid-phones" class="grid"></div>
+      <p class="mu empty-note" id="msg-phones"></p>
+    </section>
+
+    <!-- 2. PHONE COVERS -->
+    <section id="sec-covers" class="cat-section">
+      <div class="sec-head">
+        <div>
+          <h2>Phone Covers</h2>
+          <p class="mu">Shockproof, matte, silicone and back covers — fixed best store price.</p>
+        </div>
+        <span class="badge-pill" id="count-covers">0 items</span>
+      </div>
+      <div id="grid-covers" class="grid"></div>
+      <p class="mu empty-note" id="msg-covers"></p>
+    </section>
+
+    <!-- 3. PHONE ACCESSORIES -->
+    <section id="sec-accessories" class="cat-section">
+      <div class="sec-head">
+        <div>
+          <h2>Phone Accessories</h2>
+          <p class="mu">Fast chargers, data cables, earphones, buds and screen protection.</p>
+        </div>
+        <span class="badge-pill" id="count-accessories">0 items</span>
+      </div>
+      <div id="grid-accessories" class="grid"></div>
+      <p class="mu empty-note" id="msg-accessories"></p>
+    </section>
+
+    <!-- 4. SELL YOUR PHONE -->
+    <section id="sec-sell" class="cat-section">
+      <div class="sec-head">
+        <div>
+          <h2>Sell Your Phone</h2>
+          <p class="mu">Apna purana phone bechna hai? Details bharo aur seedha WhatsApp par instant valuation lo.</p>
+        </div>
+      </div>
+      <form class="box" id="sf">
+        <div class="two">
+          <div>
+            <label for="s-name">Your Name</label>
+            <input id="s-name" name="name" type="text" required placeholder="Enter your name">
+          </div>
+          <div>
+            <label for="s-phone">Phone / WhatsApp Number</label>
+            <input id="s-phone" name="phone" type="tel" required placeholder="10-digit mobile number">
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="s-model">Phone Brand & Model</label>
+            <input id="s-model" name="model" type="text" required placeholder="e.g. Redmi Note 12 / iPhone 12">
+          </div>
+          <div>
+            <label for="s-cond">Condition & Storage</label>
+            <select id="s-cond" name="condition">
+              <option value="Mint / Like New">Mint / Like New</option>
+              <option value="Good (Minor scratches)">Good (Minor scratches)</option>
+              <option value="Average (Dent / Battery weak)">Average (Dent / Battery weak)</option>
+              <option value="Screen / Fault issue">Screen / Fault issue</option>
+            </select>
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="s-exp">Expected Price (₹)</label>
+            <input id="s-exp" name="expected_price" type="number" min="100" step="50" required placeholder="e.g. 6500">
+          </div>
+          <div>
+            <label for="s-box">Bill / Box / Charger Available?</label>
+            <select id="s-box" name="accessories">
+              <option value="Yes, Box + Bill/Charger">Yes, Box + Bill/Charger</option>
+              <option value="Only Bill or Box">Only Bill or Box</option>
+              <option value="Phone only">Phone only</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="s-note">Extra Details (RAM/ROM, warranty, battery health)</label>
+          <textarea id="s-note" name="note" rows="2" placeholder="Optional details..."></textarea>
+        </div>
+        <button class="btn" type="submit">Send Sell Request on WhatsApp</button>
+      </form>
+    </section>
+
+    <!-- 5. BOOK A REPAIR -->
+    <section id="sec-repair" class="cat-section">
+      <div class="sec-head">
+        <div>
+          <h2>Book a Repair</h2>
+          <p class="mu">Screen, battery, charging, software, hardware. We reply on WhatsApp.</p>
+        </div>
+      </div>
+      <form class="box" id="rf">
+        <div class="two">
+          <div>
+            <label for="r-name">Name</label>
+            <input id="r-name" name="name" type="text" required>
+          </div>
+          <div>
+            <label for="r-phone">Phone</label>
+            <input id="r-phone" name="phone" type="tel" required>
+          </div>
+        </div>
+        <div class="two">
+          <div>
+            <label for="r-model">Model</label>
+            <input id="r-model" name="model" type="text" required>
+          </div>
+          <div>
+            <label for="r-service">Service</label>
+            <select id="r-service" name="service">
+              <option>Screen</option>
+              <option>Battery</option>
+              <option>Charging</option>
+              <option>Software</option>
+              <option>Hardware</option>
+              <option>Not sure</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="r-prob">Problem</label>
+          <textarea id="r-prob" name="problem" rows="3" placeholder="Describe the issue..."></textarea>
+        </div>
+        <button class="btn" type="submit">Send on WhatsApp</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="w foot">
+    <span data-s="name">Tech with Jihan</span>
+    <span>&middot;</span>
+    <span data-s="address">Hatisala, Six Lane, New Town, Kolkata - 700135</span>
+    <span>&middot;</span>
+    <a data-tel data-s="phone" style="color:inherit" href="tel:+917433096286">+91 74330 96286</a>
+  </footer>
+
+  <!-- PRODUCT DETAILS MODAL -->
+  <dialog id="dlg">
+    <div class="dlg-head">
+      <h3 id="dlg-title">Product Details</h3>
+      <button type="button" class="btn o sm" id="dlg-close">Close</button>
+    </div>
+    <div id="dlg-body"></div>
+  </dialog>
+
+  <!-- SMART BARGAIN MODAL (SECOND-HAND PHONES ONLY) -->
+  <dialog id="bargain-dlg">
+    <div class="dlg-head">
+      <h3>Smart Bargain Offer</h3>
+      <button type="button" class="btn o sm" id="bg-close">Close</button>
+    </div>
+    <form id="bg-form" class="bg-form-box">
+      <div class="bg-summary" id="bg-summary"></div>
+      <div class="bg-limit-box" id="bg-limit-info"></div>
+      <div class="two">
+        <div>
+          <label for="bg-offer">Your Offer Price (₹)</label>
+          <input id="bg-offer" name="offer" type="number" required>
+        </div>
+        <div class="bg-quick-wrap">
+          <label>Quick Fair Offer</label>
+          <button type="button" class="btn o sm" id="bg-min-btn">Use Min Allowed</button>
+        </div>
+      </div>
+      <p class="bg-err" id="bg-err" role="alert"></p>
+      <div class="two">
+        <div>
+          <label for="bg-name">Your Name</label>
+          <input id="bg-name" name="name" type="text" required placeholder="Your name">
+        </div>
+        <div>
+          <label for="bg-phone">Your Phone</label>
+          <input id="bg-phone" name="phone" type="tel" required placeholder="Your mobile number">
+        </div>
+      </div>
+      <button type="submit" class="btn">Send Bargain Offer on WhatsApp</button>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
