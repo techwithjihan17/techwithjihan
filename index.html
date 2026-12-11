@@ -14,13 +14,11 @@
       <img class="mark" alt="Logo" src="logo.png">
       <span data-s="name">Tech with Jihan</span>
     </a>
-    <nav class="top-links" aria-label="Page sections">
-      <a href="#sec-phones">Second-Hand Phones</a>
-      <a href="#sec-covers">Covers</a>
-      <a href="#sec-accessories">Accessories</a>
-      <a href="#sec-sell">Sell Phone</a>
-      <a href="#sec-repair">Repair</a>
-    </nav>
+    <div class="mode-switch" role="tablist" aria-label="Mode">
+      <button type="button" class="mode-btn active" data-mode="buy">Buy</button>
+      <button type="button" class="mode-btn" data-mode="sell">Sell</button>
+      <button type="button" class="mode-btn" data-mode="repair">Repair</button>
+    </div>
     <span class="nav-right">
       <button type="button" class="btn o" id="tt" title="Theme">Theme</button>
     </span>
@@ -28,138 +26,109 @@
 
   <main id="top" class="w">
     <section class="hero">
-      <h1 data-s="tagline" style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1>
+      <h1 data-s="tagline">Phones fixed. Phones found.</h1>
       <p class="mu" data-s="sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
-      <div class="section-jump">
-        <a class="jump-pill" href="#sec-phones">Buy Second-Hand Phones (Bargain)</a>
-        <a class="jump-pill" href="#sec-sell">Sell Your Phone</a>
-        <a class="jump-pill" href="#sec-covers">Phone Covers</a>
-        <a class="jump-pill" href="#sec-accessories">Phone Accessories</a>
-        <a class="jump-pill" href="#sec-repair">Book a Repair</a>
-      </div>
     </section>
 
-    <section class="toolbar-box">
-      <div class="two">
-        <div>
-          <label for="q">Search across products</label>
-          <input id="q" type="search" placeholder="Search phones, covers, chargers, cables...">
-        </div>
-        <div>
-          <label for="sort">Sort by</label>
-          <select id="sort" value="newest">
-            <option value="newest">Newest</option>
-            <option value="a">Price: Low to High</option>
-            <option value="d">Price: High to Low</option>
-          </select>
-        </div>
+    <div id="view-buy">
+      <div class="chips" id="cat-bar">
+        <button type="button" class="chip on" data-jump="#sec-phones">Second-Hand Phones</button>
+        <button type="button" class="chip" data-jump="#sec-covers">Phone Covers</button>
+        <button type="button" class="chip" data-jump="#sec-accessories">Phone Accessories</button>
       </div>
-    </section>
 
-    <!-- 1. SECOND-HAND PHONES (WITH PRICE-BASED SMART BARGAIN) -->
-    <section id="sec-phones" class="cat-section">
-      <div class="sec-head">
-        <div>
+      <div class="two" style="margin-bottom:18px">
+        <input id="q" type="search" placeholder="Search phones, covers, cables...">
+        <select id="sort">
+          <option value="newest">Newest</option>
+          <option value="a">Price: low to high</option>
+          <option value="d">Price: high to low</option>
+        </select>
+      </div>
+
+      <section id="sec-phones" class="cat-block">
+        <div class="sec-head">
           <h2>Second-Hand Phones</h2>
-          <p class="mu">Tested pre-owned phones — smart price-based bargain enabled on every phone.</p>
+          <span class="badge-pill" id="count-phones">0</span>
         </div>
-        <span class="badge-pill" id="count-phones">0 items</span>
-      </div>
-      <div id="grid-phones" class="grid"></div>
-      <p class="mu empty-note" id="msg-phones"></p>
-    </section>
+        <div id="grid-phones" class="grid"></div>
+        <p class="mu" id="msg-phones"></p>
+      </section>
 
-    <!-- 2. PHONE COVERS -->
-    <section id="sec-covers" class="cat-section">
-      <div class="sec-head">
-        <div>
+      <section id="sec-covers" class="cat-block">
+        <div class="sec-head">
           <h2>Phone Covers</h2>
-          <p class="mu">Shockproof, matte, silicone and back covers — fixed best store price.</p>
+          <span class="badge-pill" id="count-covers">0</span>
         </div>
-        <span class="badge-pill" id="count-covers">0 items</span>
-      </div>
-      <div id="grid-covers" class="grid"></div>
-      <p class="mu empty-note" id="msg-covers"></p>
-    </section>
+        <div id="grid-covers" class="grid"></div>
+        <p class="mu" id="msg-covers"></p>
+      </section>
 
-    <!-- 3. PHONE ACCESSORIES -->
-    <section id="sec-accessories" class="cat-section">
-      <div class="sec-head">
-        <div>
+      <section id="sec-accessories" class="cat-block">
+        <div class="sec-head">
           <h2>Phone Accessories</h2>
-          <p class="mu">Fast chargers, data cables, earphones, buds and screen protection.</p>
+          <span class="badge-pill" id="count-accessories">0</span>
         </div>
-        <span class="badge-pill" id="count-accessories">0 items</span>
-      </div>
-      <div id="grid-accessories" class="grid"></div>
-      <p class="mu empty-note" id="msg-accessories"></p>
-    </section>
+        <div id="grid-accessories" class="grid"></div>
+        <p class="mu" id="msg-accessories"></p>
+      </section>
+    </div>
 
-    <!-- 4. SELL YOUR PHONE -->
-    <section id="sec-sell" class="cat-section">
-      <div class="sec-head">
-        <div>
-          <h2>Sell Your Phone</h2>
-          <p class="mu">Apna purana phone bechna hai? Details bharo aur seedha WhatsApp par instant valuation lo.</p>
-        </div>
-      </div>
-      <form class="box" id="sf">
+    <section id="view-sell" class="mode-panel" style="display:none">
+      <h2>Sell Your Phone</h2>
+      <p class="mu">Enter details and send on WhatsApp.</p>
+      <form class="box" id="sf" style="margin-top:14px">
         <div class="two">
           <div>
-            <label for="s-name">Your Name</label>
-            <input id="s-name" name="name" type="text" required placeholder="Enter your name">
+            <label for="s-name">Name</label>
+            <input id="s-name" name="name" type="text" required>
           </div>
           <div>
-            <label for="s-phone">Phone / WhatsApp Number</label>
-            <input id="s-phone" name="phone" type="tel" required placeholder="10-digit mobile number">
+            <label for="s-phone">Phone</label>
+            <input id="s-phone" name="phone" type="tel" required>
           </div>
         </div>
         <div class="two">
           <div>
-            <label for="s-model">Phone Brand & Model</label>
-            <input id="s-model" name="model" type="text" required placeholder="e.g. Redmi Note 12 / iPhone 12">
+            <label for="s-model">Model</label>
+            <input id="s-model" name="model" type="text" required>
           </div>
           <div>
-            <label for="s-cond">Condition & Storage</label>
+            <label for="s-cond">Condition</label>
             <select id="s-cond" name="condition">
               <option value="Mint / Like New">Mint / Like New</option>
-              <option value="Good (Minor scratches)">Good (Minor scratches)</option>
-              <option value="Average (Dent / Battery weak)">Average (Dent / Battery weak)</option>
-              <option value="Screen / Fault issue">Screen / Fault issue</option>
+              <option value="Good">Good</option>
+              <option value="Average">Average</option>
+              <option value="Fault / Screen issue">Fault / Screen issue</option>
             </select>
           </div>
         </div>
         <div class="two">
           <div>
             <label for="s-exp">Expected Price (₹)</label>
-            <input id="s-exp" name="expected_price" type="number" min="100" step="50" required placeholder="e.g. 6500">
+            <input id="s-exp" name="expected_price" type="number" min="100" step="50" required>
           </div>
           <div>
-            <label for="s-box">Bill / Box / Charger Available?</label>
+            <label for="s-box">Box / Bill / Charger</label>
             <select id="s-box" name="accessories">
-              <option value="Yes, Box + Bill/Charger">Yes, Box + Bill/Charger</option>
-              <option value="Only Bill or Box">Only Bill or Box</option>
-              <option value="Phone only">Phone only</option>
+              <option value="Available">Available</option>
+              <option value="Partial">Partial</option>
+              <option value="None">None</option>
             </select>
           </div>
         </div>
         <div>
-          <label for="s-note">Extra Details (RAM/ROM, warranty, battery health)</label>
-          <textarea id="s-note" name="note" rows="2" placeholder="Optional details..."></textarea>
+          <label for="s-note">Notes</label>
+          <textarea id="s-note" name="note" rows="2"></textarea>
         </div>
-        <button class="btn" type="submit">Send Sell Request on WhatsApp</button>
+        <button class="btn" type="submit">Send on WhatsApp</button>
       </form>
     </section>
 
-    <!-- 5. BOOK A REPAIR -->
-    <section id="sec-repair" class="cat-section">
-      <div class="sec-head">
-        <div>
-          <h2>Book a Repair</h2>
-          <p class="mu">Screen, battery, charging, software, hardware. We reply on WhatsApp.</p>
-        </div>
-      </div>
-      <form class="box" id="rf">
+    <section id="view-repair" class="mode-panel" style="display:none">
+      <h2>Book a repair</h2>
+      <p class="mu">Screen, battery, charging, software, hardware. We reply on WhatsApp.</p>
+      <form class="box" id="rf" style="margin-top:14px">
         <div class="two">
           <div>
             <label for="r-name">Name</label>
@@ -189,7 +158,7 @@
         </div>
         <div>
           <label for="r-prob">Problem</label>
-          <textarea id="r-prob" name="problem" rows="3" placeholder="Describe the issue..."></textarea>
+          <textarea id="r-prob" name="problem" rows="3"></textarea>
         </div>
         <button class="btn" type="submit">Send on WhatsApp</button>
       </form>
@@ -204,46 +173,44 @@
     <a data-tel data-s="phone" style="color:inherit" href="tel:+917433096286">+91 74330 96286</a>
   </footer>
 
-  <!-- PRODUCT DETAILS MODAL -->
   <dialog id="dlg">
     <div class="dlg-head">
-      <h3 id="dlg-title">Product Details</h3>
+      <h3 id="dlg-title">Details</h3>
       <button type="button" class="btn o sm" id="dlg-close">Close</button>
     </div>
     <div id="dlg-body"></div>
   </dialog>
 
-  <!-- SMART BARGAIN MODAL (SECOND-HAND PHONES ONLY) -->
   <dialog id="bargain-dlg">
     <div class="dlg-head">
-      <h3>Smart Bargain Offer</h3>
+      <h3>Bargain Offer</h3>
       <button type="button" class="btn o sm" id="bg-close">Close</button>
     </div>
     <form id="bg-form" class="bg-form-box">
-      <div class="bg-summary" id="bg-summary"></div>
-      <div class="bg-limit-box" id="bg-limit-info"></div>
+      <div class="bg-info" id="bg-summary"></div>
+      <div class="bg-info" id="bg-limit-info"></div>
       <div class="two">
         <div>
-          <label for="bg-offer">Your Offer Price (₹)</label>
+          <label for="bg-offer">Your Offer (₹)</label>
           <input id="bg-offer" name="offer" type="number" required>
         </div>
         <div class="bg-quick-wrap">
-          <label>Quick Fair Offer</label>
-          <button type="button" class="btn o sm" id="bg-min-btn">Use Min Allowed</button>
+          <label>Min Allowed</label>
+          <button type="button" class="btn o sm" id="bg-min-btn">Set Min</button>
         </div>
       </div>
       <p class="bg-err" id="bg-err" role="alert"></p>
       <div class="two">
         <div>
           <label for="bg-name">Your Name</label>
-          <input id="bg-name" name="name" type="text" required placeholder="Your name">
+          <input id="bg-name" name="name" type="text" required>
         </div>
         <div>
           <label for="bg-phone">Your Phone</label>
-          <input id="bg-phone" name="phone" type="tel" required placeholder="Your mobile number">
+          <input id="bg-phone" name="phone" type="tel" required>
         </div>
       </div>
-      <button type="submit" class="btn">Send Bargain Offer on WhatsApp</button>
+      <button type="submit" class="btn">Send Offer on WhatsApp</button>
     </form>
   </dialog>
 
