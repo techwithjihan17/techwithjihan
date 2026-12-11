@@ -1,221 +1,132 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Tech with Jihan — Mobile Repair, Accessories & Second-Hand Phones</title>
-  <meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata.">
-  <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="w nav">
-    <a class="logo" href="#top">
-      <img class="mark" alt="Logo" src="logo.png">
-      <span data-s="name">Tech with Jihan</span>
-    </a>
-    <div class="mode-switch" role="tablist" aria-label="Mode">
-      <button type="button" class="mode-btn active" data-mode="buy">Buy</button>
-      <button type="button" class="mode-btn" data-mode="sell">Sell</button>
-      <button type="button" class="mode-btn" data-mode="repair">Repair</button>
-    </div>
-    <span class="nav-right">
-      <button type="button" class="btn o" id="tt" title="Theme">Theme</button>
-    </span>
-  </header>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin – Tech with Jihan</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="w nav"><a class="logo" href="index.html"><span class="mark">TWJ</span>Admin</a><span style="margin-left:auto"></span><button class="btn o" id="out" hidden>Log out</button></div></header>
+<main class="w"><section id="login"><h2>Login</h2><form class="box" id="lf"><label>Email<input name="e" type="email" required></label><label>Password<input name="p" type="password" required minlength="6"></label>
+<button class="btn">Login</button><button type="button" class="btn o" id="su">Create staff account</button><p class="mu" id="lm"></p></form></section>
+<div id="app" hidden>
+<section><h2 id="ft">Add product</h2><form class="box" id="pf" style="max-width:760px">
+<div class="two"><label>Title<input name="title" required placeholder="iPhone 12 (64 GB)"></label><label>Category<select name="category"><option>Second-hand phones</option><option>Covers</option><option>Tempered glass</option><option>Cables &amp; chargers</option><option>Earbuds &amp; headphones</option><option>Other</option></select></label></div>
+<div class="two"><label>Brand<input name="brand" placeholder="Apple"></label><label>My price (₹) — set manually<input name="price" type="number" min="0" required></label></div>
+<div class="two"><label>Condition<input name="condition" placeholder="Superb, battery 88%"></label><label>Status<select name="status"><option value="available">Available</option><option value="sold">Sold</option><option value="hidden">Hidden</option></select></label></div>
 
-  <main id="top" class="w">
-    <section class="hero">
-      <h1 data-s="tagline">Phones fixed. Phones found.</h1>
-      <p class="mu" data-s="sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
-    </section>
+<div class="box" style="padding:14px">
+  <b>Import from Link / Text / Screenshot (Price stays manual)</b>
+  <div class="two">
+    <label>Product Link (Meesho / Flipkart / Old Site)<input id="imp-url" type="url" placeholder="https://..."></label>
+    <div style="display:flex;align-items:flex-end"><button type="button" class="btn" id="imp-fetch">Fetch Link</button></div>
+  </div>
+  <label>Paste specs, description, or photo URLs<textarea id="raw" rows="3" placeholder="Paste specification text or links from anywhere"></textarea></label>
+  <label>Or upload / paste screenshot (Ctrl+V)<input type="file" id="imp-shot" accept="image/*"></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn o" id="af">Auto-fill specs</button>
+    <button type="button" class="btn o" id="imp-extract">Extract text &amp; photo links (keep Price blank)</button>
+  </div>
+</div>
 
-    <div id="view-buy">
-      <div class="chips" id="cat-bar">
-        <button type="button" class="chip on" data-jump="#sec-phones">Second-Hand Phones</button>
-        <button type="button" class="chip" data-jump="#sec-covers">Phone Covers</button>
-        <button type="button" class="chip" data-jump="#sec-accessories">Phone Accessories</button>
-      </div>
+<label>Specs (one per line, Name: value)<textarea name="specs" rows="6"></textarea></label>
+<label>Photos (upload from phone or computer)<input type="file" id="fl" accept="image/*" multiple></label><div class="thumbs" id="th"></div>
+<div class="two"><button class="btn" id="sv">Save product</button><button type="button" class="btn o" id="cl">Clear</button></div><p class="mu" id="pm"></p></form></section>
+<section><h2>Products</h2><div id="list"></div></section>
+<section id="team" hidden><h2>Team</h2><form class="box" id="tf"><p class="mu">The person must first click "Create staff account" on this page. Then add their email here.</p><div class="two"><label>Email<input name="e" type="email" required></label><label>Role<select name="r"><option value="editor">Editor</option><option value="owner">Co-owner</option></select></label></div><button class="btn">Give access</button><p class="mu" id="tm"></p></form><div id="tl"></div></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
+function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function F(f,n){return f.elements[n].value}
+async function boot(){var s=(await sb.auth.getSession()).data.session;if(!s){$("login").hidden=false;$("app").hidden=true;$("out").hidden=true;return}
+me=s.user;var r=await sb.from("admins").select("role").eq("user_id",me.id).maybeSingle();
+if(!r.data){$("lm").textContent="You are logged in but have no access yet. Ask the owner to add your email.";$("login").hidden=false;$("app").hidden=true;$("out").hidden=false;return}
+role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";load();if(role==="owner")team()}
+$("lf").onsubmit=async function(v){v.preventDefault();var r=await sb.auth.signInWithPassword({email:F(v.target,"e"),password:F(v.target,"p")});if(r.error)$("lm").textContent=r.error.message;else boot()};
+$("su").onclick=async function(){var f=$("lf");if(!F(f,"e")||F(f,"p").length<6){$("lm").textContent="Enter email and a password (6+ characters) first.";return}var r=await sb.auth.signUp({email:F(f,"e"),password:F(f,"p")});$("lm").textContent=r.error?r.error.message:"Account created. Check your email if asked to confirm, then ask the owner for access."};
+$("out").onclick=async function(){await sb.auth.signOut();boot()};
+function th(){$("th").innerHTML=photos.map(function(u,i){return '<div><img src="'+e(u)+'" alt=""><button type="button" data-i="'+i+'">×</button></div>'}).join("")}
+$("th").onclick=function(v){if(v.target.dataset.i){photos.splice(+v.target.dataset.i,1);th()}};
+$("fl").onchange=async function(v){$("pm").textContent="Uploading photos...";for(var f of v.target.files){var p=Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^\w.]/g,"_");var r=await sb.storage.from("photos").upload(p,f);if(r.error){$("pm").textContent=r.error.message;return}photos.push(sb.storage.from("photos").getPublicUrl(p).data.publicUrl)}v.target.value="";th();$("pm").textContent="Photos added."};
 
-      <div class="two" style="margin-bottom:18px">
-        <input id="q" type="search" placeholder="Search phones, covers, cables...">
-        <select id="sort">
-          <option value="newest">Newest</option>
-          <option value="a">Price: low to high</option>
-          <option value="d">Price: high to low</option>
-        </select>
-      </div>
+function parseSpecsFromText(t){
+  var o=[],m;
+  function a(k,v){if(v)o.push(k+": "+v)}
+  m=t.match(/(\d+)\s*GB\s*RAM|RAM[:\s]*(\d+)\s*GB/i);a("RAM",m&&((m[1]||m[2])+" GB"));
+  m=t.match(/(\d+)\s*(GB|TB)\s*(?:ROM|storage|internal)|(?:ROM|storage)[:\s]*(\d+)\s*(GB|TB)/i);a("Storage",m&&((m[1]||m[3])+" "+(m[2]||m[4])));
+  m=t.match(/(\d+(?:\.\d+)?)\s*(?:inch|in\b|")/i);a("Display",m&&(m[1]+" inch"));
+  m=t.match(/(\d+)\s*MP/i);a("Camera",m&&(m[1]+" MP"));
+  m=t.match(/(\d{4,5})\s*mAh/i);a("Battery",m&&(m[1]+" mAh"));
+  m=t.match(/(Snapdragon[^,\n]*|Dimensity[^,\n]*|Exynos[^,\n]*|A\d{2}\s*Bionic|Helio[^,\n]*)/i);a("Processor",m&&m[1].trim());
+  return o;
+}
 
-      <section id="sec-phones" class="cat-block">
-        <div class="sec-head">
-          <h2>Second-Hand Phones</h2>
-          <span class="badge-pill" id="count-phones">0</span>
-        </div>
-        <div id="grid-phones" class="grid"></div>
-        <p class="mu" id="msg-phones"></p>
-      </section>
+$("af").onclick=function(){
+  var o=parseSpecsFromText($("raw").value);
+  var cur=$("pf").elements.specs;
+  cur.value=(cur.value?cur.value+"\n":"")+o.join("\n");
+  $("pm").textContent=o.length?"Specs filled. Please check them.":"Could not find specs in that text. Type them in manually.";
+};
 
-      <section id="sec-covers" class="cat-block">
-        <div class="sec-head">
-          <h2>Phone Covers</h2>
-          <span class="badge-pill" id="count-covers">0</span>
-        </div>
-        <div id="grid-covers" class="grid"></div>
-        <p class="mu" id="msg-covers"></p>
-      </section>
+$("imp-extract").onclick=function(){
+  var raw=$("raw").value||"";
+  var lines=raw.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+  var urls=raw.match(/https?:\/\/[^\s"'<>]+/gi)||[];
+  var imgs=urls.filter(function(u){return /\.(jpg|jpeg|png|webp|avif)(\?|$)/i.test(u)||u.indexOf("images")>-1||u.indexOf("rukminim")>-1||u.indexOf("meesho")>-1});
+  var nonUrl=lines.filter(function(l){return !/^https?:\/\//i.test(l)});
+  var f=$("pf").elements;
+  if(nonUrl[0]&&!f.title.value)f.title.value=nonUrl[0];
+  var sp=parseSpecsFromText(raw);
+  if(sp.length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+sp.join("\n");
+  else if(nonUrl.slice(1).length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+nonUrl.slice(1).join("\n");
+  if(imgs.length){photos=photos.concat(Array.from(new Set(imgs)));th()}
+  f.price.value="";
+  $("pm").textContent="Extracted details & kept Price blank for manual entry.";
+};
 
-      <section id="sec-accessories" class="cat-block">
-        <div class="sec-head">
-          <h2>Phone Accessories</h2>
-          <span class="badge-pill" id="count-accessories">0</span>
-        </div>
-        <div id="grid-accessories" class="grid"></div>
-        <p class="mu" id="msg-accessories"></p>
-      </section>
-    </div>
+$("imp-fetch").onclick=function(){
+  var u=($("imp-url").value||"").trim();
+  if(!u)return;
+  $("pm").textContent="Trying link fetch...";
+  fetch(u).then(function(r){return r.text()}).then(function(h){
+    var d=new DOMParser().parseFromString(h,"text/html");
+    var t=(d.querySelector('meta[property="og:title"]')&&d.querySelector('meta[property="og:title"]').content)||d.title||"";
+    var desc=(d.querySelector('meta[property="og:description"]')&&d.querySelector('meta[property="og:description"]').content)||"";
+    var f=$("pf").elements;
+    if(t.trim()&&!f.title.value)f.title.value=t.trim();
+    if(desc.trim()){$("raw").value=desc.trim();var sp=parseSpecsFromText(desc);if(sp.length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+sp.join("\n")}
+    f.price.value="";
+    $("pm").textContent="Fetched page info. Set Price manually.";
+  }).catch(function(){
+    $("pm").textContent="Site blocked direct browser fetch. Paste text/links or upload screenshot.";
+  });
+};
 
-    <section id="view-sell" class="mode-panel" style="display:none">
-      <h2>Sell Your Phone</h2>
-      <p class="mu">Enter details and send on WhatsApp.</p>
-      <form class="box" id="sf" style="margin-top:14px">
-        <div class="two">
-          <div>
-            <label for="s-name">Name</label>
-            <input id="s-name" name="name" type="text" required>
-          </div>
-          <div>
-            <label for="s-phone">Phone</label>
-            <input id="s-phone" name="phone" type="tel" required>
-          </div>
-        </div>
-        <div class="two">
-          <div>
-            <label for="s-model">Model</label>
-            <input id="s-model" name="model" type="text" required>
-          </div>
-          <div>
-            <label for="s-cond">Condition</label>
-            <select id="s-cond" name="condition">
-              <option value="Mint / Like New">Mint / Like New</option>
-              <option value="Good">Good</option>
-              <option value="Average">Average</option>
-              <option value="Fault / Screen issue">Fault / Screen issue</option>
-            </select>
-          </div>
-        </div>
-        <div class="two">
-          <div>
-            <label for="s-exp">Expected Price (₹)</label>
-            <input id="s-exp" name="expected_price" type="number" min="100" step="50" required>
-          </div>
-          <div>
-            <label for="s-box">Box / Bill / Charger</label>
-            <select id="s-box" name="accessories">
-              <option value="Available">Available</option>
-              <option value="Partial">Partial</option>
-              <option value="None">None</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="s-note">Notes</label>
-          <textarea id="s-note" name="note" rows="2"></textarea>
-        </div>
-        <button class="btn" type="submit">Send on WhatsApp</button>
-      </form>
-    </section>
+function addShotFile(file){
+  if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    photos.push(ev.target.result);
+    th();
+    $("pf").elements.price.value="";
+    $("pm").textContent="Screenshot added. Fill title/specs & set Price manually.";
+  };
+  rd.readAsDataURL(file);
+}
+$("imp-shot").onchange=function(v){if(v.target.files&&v.target.files[0])addShotFile(v.target.files[0])};
+$("raw").addEventListener("paste",function(ev){
+  var items=(ev.clipboardData&&ev.clipboardData.items)||[];
+  for(var i=0;i<items.length;i++){if(items[i].type&&items[i].type.indexOf("image/")===0){addShotFile(items[i].getAsFile());break}}
+});
 
-    <section id="view-repair" class="mode-panel" style="display:none">
-      <h2>Book a repair</h2>
-      <p class="mu">Screen, battery, charging, software, hardware. We reply on WhatsApp.</p>
-      <form class="box" id="rf" style="margin-top:14px">
-        <div class="two">
-          <div>
-            <label for="r-name">Name</label>
-            <input id="r-name" name="name" type="text" required>
-          </div>
-          <div>
-            <label for="r-phone">Phone</label>
-            <input id="r-phone" name="phone" type="tel" required>
-          </div>
-        </div>
-        <div class="two">
-          <div>
-            <label for="r-model">Model</label>
-            <input id="r-model" name="model" type="text" required>
-          </div>
-          <div>
-            <label for="r-service">Service</label>
-            <select id="r-service" name="service">
-              <option>Screen</option>
-              <option>Battery</option>
-              <option>Charging</option>
-              <option>Software</option>
-              <option>Hardware</option>
-              <option>Not sure</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label for="r-prob">Problem</label>
-          <textarea id="r-prob" name="problem" rows="3"></textarea>
-        </div>
-        <button class="btn" type="submit">Send on WhatsApp</button>
-      </form>
-    </section>
-  </main>
-
-  <footer class="w foot">
-    <span data-s="name">Tech with Jihan</span>
-    <span>&middot;</span>
-    <span data-s="address">Hatisala, Six Lane, New Town, Kolkata - 700135</span>
-    <span>&middot;</span>
-    <a data-tel data-s="phone" style="color:inherit" href="tel:+917433096286">+91 74330 96286</a>
-  </footer>
-
-  <dialog id="dlg">
-    <div class="dlg-head">
-      <h3 id="dlg-title">Details</h3>
-      <button type="button" class="btn o sm" id="dlg-close">Close</button>
-    </div>
-    <div id="dlg-body"></div>
-  </dialog>
-
-  <dialog id="bargain-dlg">
-    <div class="dlg-head">
-      <h3>Bargain Offer</h3>
-      <button type="button" class="btn o sm" id="bg-close">Close</button>
-    </div>
-    <form id="bg-form" class="bg-form-box">
-      <div class="bg-info" id="bg-summary"></div>
-      <div class="bg-info" id="bg-limit-info"></div>
-      <div class="two">
-        <div>
-          <label for="bg-offer">Your Offer (₹)</label>
-          <input id="bg-offer" name="offer" type="number" required>
-        </div>
-        <div class="bg-quick-wrap">
-          <label>Min Allowed</label>
-          <button type="button" class="btn o sm" id="bg-min-btn">Set Min</button>
-        </div>
-      </div>
-      <p class="bg-err" id="bg-err" role="alert"></p>
-      <div class="two">
-        <div>
-          <label for="bg-name">Your Name</label>
-          <input id="bg-name" name="name" type="text" required>
-        </div>
-        <div>
-          <label for="bg-phone">Your Phone</label>
-          <input id="bg-phone" name="phone" type="tel" required>
-        </div>
-      </div>
-      <button type="submit" class="btn">Send Offer on WhatsApp</button>
-    </form>
-  </dialog>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="config.js"></script>
-  <script src="site.js"></script>
-</body>
-</html>
+function pspecs(t){var o={};t.split("\n").forEach(function(l){var i=l.indexOf(":");if(i>0)o[l.slice(0,i).trim()]=l.slice(i+1).trim()});return o}
+function clear(){$("pf").reset();photos=[];eid=null;th();$("ft").textContent="Add product"}$("cl").onclick=clear;
+$("pf").onsubmit=async function(v){v.preventDefault();var f=v.target,row={title:F(f,"title"),category:F(f,"category"),brand:F(f,"brand"),price:parseInt(F(f,"price"),10),condition:F(f,"condition"),status:F(f,"status"),specs:pspecs(F(f,"specs")),photos:photos};
+var r=eid?await sb.from("products").update(row).eq("id",eid):await sb.from("products").insert(row);$("pm").textContent=r.error?r.error.message:"Saved.";if(!r.error){clear();load()}};
+async function load(){var r=await sb.from("products").select("*").order("created_at",{ascending:false});P=r.data||[];
+$("list").innerHTML=P.map(function(x){return '<div class="row"><div><b>'+e(x.title)+'</b><div class="mu">₹'+e(x.price)+' · '+e(x.status)+'</div></div><div><button class="btn o" data-a="e" data-id="'+x.id+'">Edit</button> <button class="btn o" data-a="s" data-id="'+x.id+'">Sold</button> <button class="btn r" data-a="d" data-id="'+x.id+'">Delete</button></div></div>'}).join("")||'<p class="mu">No products yet.</p>'}
+$("list").onclick=async function(v){var b=v.target;if(!b.dataset.a)return;var x=P.filter(function(p){return p.id==b.dataset.id})[0];
+if(b.dataset.a==="d"){if(confirm("Delete "+x.title+"?")){await sb.from("products").delete().eq("id",x.id);load()}}
+else if(b.dataset.a==="s"){await sb.from("products").update({status:"sold"}).eq("id",x.id);load()}
+else{var f=$("pf").elements;eid=x.id;f.title.value=x.title;f.category.value=x.category;f.brand.value=x.brand||"";f.price.value=x.price;f.condition.value=x.condition||"";f.status.value=x.status;f.specs.value=Object.keys(x.specs||{}).map(function(k){return k+": "+x.specs[k]}).join("\n");photos=(x.photos||[]).slice();th();$("ft").textContent="Edit product";scrollTo(0,0)}};
+$("tf").onsubmit=async function(v){v.preventDefault();var r=await sb.rpc("add_editor",{p_email:F(v.target,"e"),p_role:F(v.target,"r")});$("tm").textContent=r.error?r.error.message:"Access given.";team()};
+async function team(){var r=await sb.from("admins").select("*");$("tl").innerHTML=(r.data||[]).map(function(a){return '<div class="row"><span>'+e(a.email)+' · '+e(a.role)+'</span>'+(a.user_id!==me.id?'<button class="btn r" data-u="'+a.user_id+'">Remove</button>':'<span class="mu">you</span>')+'</div>'}).join("")}
+$("tl").onclick=async function(v){if(v.target.dataset.u&&confirm("Remove access?")){await sb.from("admins").delete().eq("user_id",v.target.dataset.u);team()}};
+boot();
+</script></body></html>
