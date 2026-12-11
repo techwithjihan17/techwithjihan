@@ -1,9 +1,9 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tech with Jihan – Mobile Repair, Accessories & Second-Hand Phones</title>
-<meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata."><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w nav"><a class="logo" href="#"><span class="mark">TWJ</span>Tech with Jihan</a><span style="margin-left:auto"></span><a class="btn" id="wa" href="#">WhatsApp</a></div></header>
+<meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata."><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="w nav"><a class="logo" href="#"><img class="mark" alt="Logo" src="logo.png">TWJ</span>'"><span data-s="name">Tech with Jihan</span></a><span style="margin-left:auto"></span><button type="button" class="btn o" id="tt" title="Theme">🖥️</button><a class="btn" id="wa" href="#">WhatsApp</a></div></header>
 <main class="w">
-<section><h1 style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1><p class="mu">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
+<section><h1 data-s="tagline" style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1><p class="mu" data-s="sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
 <div class="chips" id="chips"></div>
 <div class="two"><input id="q" type="search" placeholder="Search phones, covers, cables"><select id="sort"><option value="">Newest</option><option value="a">Price: low to high</option><option value="d">Price: high to low</option></select></div></section>
 <section style="padding-top:0"><div class="grid" id="grid"></div><p class="mu" id="msg"></p></section>
@@ -12,15 +12,16 @@
 <div class="two"><label>Model<input name="m" required></label><label>Service<select name="s"><option>Screen</option><option>Battery</option><option>Charging</option><option>Software</option><option>Hardware</option><option>Not sure</option></select></label></div>
 <label>Problem<textarea name="d" rows="3"></textarea></label><button class="btn">Send on WhatsApp</button></form></section>
 </main>
-<footer><div class="w">Tech with Jihan · Hatisala, Six Lane, New Town, Kolkata – 700135 · <a style="color:#fff" href="tel:+917439096206">+91 74390 96206</a></div></footer>
+<footer><div class="w"><span data-s="name">Tech with Jihan</span> · <span data-s="address">Hatisala, Six Lane, New Town, Kolkata – 700135</span> · <a data-tel data-s="phone" style="color:inherit" href="tel:+917439096206">+91 74390 96206</a></div></footer>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="site.js"></script>
 <script>
-var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},P=[],cat="All";
+var C=window.TWJ,$=function(i){return document.getElementById(i)},P=[],cat="All";
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rs(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
-function wa(t){return "https://wa.me/"+C.WHATSAPP+"?text="+encodeURIComponent(t)}
+function wa(t){return "https://wa.me/"+S.whatsapp+"?text="+encodeURIComponent(t)}
 $("wa").href=wa("Hi Tech with Jihan, I have a question.");
 function draw(){var q=$("q").value.toLowerCase(),s=$("sort").value;
 var L=P.filter(function(x){return(cat==="All"||x.category===cat)&&((x.title||"")+" "+(x.brand||"")+" "+(x.category||"")).toLowerCase().indexOf(q)>-1});
@@ -32,7 +33,7 @@ $("chips").innerHTML=cs.map(function(c){return '<button class="chip'+(c===cat?' 
 sb.from("products").select("*").order("created_at",{ascending:false}).then(function(r){P=r.data||[];draw()});
 $("chips").onclick=function(ev){if(ev.target.dataset.c){cat=ev.target.dataset.c;draw()}};$("q").oninput=draw;$("sort").onchange=draw;
 $("grid").onclick=function(ev){var c=ev.target.closest(".card");if(!c)return;var x=P.filter(function(p){return p.id==c.dataset.id})[0],sp=x.specs||{};
-$("dlg").innerHTML='<h2>'+e(x.title)+'</h2><div class="pr">'+rs(x.price)+'</div><div class="gal">'+(x.photos||[]).map(function(u){return '<img src="'+e(u)+'" alt="">'}).join("")+'</div><p class="mu">'+e(x.condition||"")+'</p><div class="spec">'+Object.keys(sp).map(function(k){return '<span class="mu">'+e(k)+'</span><b>'+e(sp[k])+'</b>'}).join("")+'</div><form id="of" style="display:grid;gap:10px;margin-top:14px"><input name="n" placeholder="Your name" required><input name="p" type="tel" placeholder="Phone number" required><button class="btn">'+(x.status==="sold"?'Ask for similar':'Reserve on WhatsApp')+'</button><button type="button" class="btn o" onclick="dlg.close()">Close</button></form><p class="mu">Sold by Tech with Jihan.</p>';
-$("dlg").showModal();$("of").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Hi Tech with Jihan, I am interested in: "+x.title+" ("+rs(x.price)+")\nName: "+f.get("n")+"\nPhone: "+f.get("p")),"_blank")}};
+$("dlg").innerHTML='<h2>'+e(x.title)+'</h2><div class="pr">'+rs(x.price)+'</div><div class="gal">'+(x.photos||[]).map(function(u){return '<img src="'+e(u)+'" alt="">'}).join("")+'</div><p class="mu">'+e(x.condition||"")+'</p><div class="spec">'+Object.keys(sp).map(function(k){return '<span class="mu">'+e(k)+'</span><b>'+e(sp[k])+'</b>'}).join("")+'</div><form id="of" style="display:grid;gap:10px;margin-top:14px"><input name="n" placeholder="Your name" required><input name="p" type="tel" placeholder="Phone number" required><button class="btn">'+(x.status==="sold"?'Ask for similar':'Reserve on WhatsApp')+'</button><button type="button" class="btn o" onclick="dlg.close()">Close</button></form><p class="mu">Sold by '+e(S.name)+'.</p>';
+$("dlg").showModal();$("of").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Hi "+S.name+", I am interested in: "+x.title+" ("+rs(x.price)+")\nName: "+f.get("n")+"\nPhone: "+f.get("p")),"_blank")}};
 $("rf").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Repair request\nName: "+f.get("n")+"\nPhone: "+f.get("p")+"\nModel: "+f.get("m")+"\nService: "+f.get("s")+"\nProblem: "+(f.get("d")||"-")),"_blank")};
 </script></body></html>

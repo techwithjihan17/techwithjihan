@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin – Tech with Jihan</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w nav"><a class="logo" href="index.html"><span class="mark">TWJ</span>Admin</a><span style="margin-left:auto"></span><button class="btn o" id="out" hidden>Log out</button></div></header>
+<title>Admin – Tech with Jihan</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body data-page="admin">
+<header><div class="w nav"><a class="logo" href="index.html"><img class="mark" alt="Logo" src="logo.png">TWJ</span>'">Admin</a><span style="margin-left:auto"></span><button class="btn o" id="tt" type="button" title="Theme">🖥️</button> <button class="btn o" id="out" hidden>Log out</button></div></header>
 <main class="w"><section id="login"><h2>Login</h2><form class="box" id="lf"><label>Email<input name="e" type="email" required></label><label>Password<input name="p" type="password" required minlength="6"></label>
 <button class="btn">Login</button><button type="button" class="btn o" id="su">Create staff account</button><p class="mu" id="lm"></p></form></section>
 <div id="app" hidden>
@@ -13,17 +13,27 @@
 <label>Photos (upload from phone or computer)<input type="file" id="fl" accept="image/*" multiple></label><div class="thumbs" id="th"></div>
 <div class="two"><button class="btn" id="sv">Save product</button><button type="button" class="btn o" id="cl">Clear</button></div><p class="mu" id="pm"></p></form></section>
 <section><h2>Products</h2><div id="list"></div></section>
+<section id="set" hidden><h2>Site settings</h2><form class="box" id="sf" style="max-width:760px">
+<label>Shop name<input name="name"></label><label>Main heading on home page<input name="tagline"></label>
+<label>Short description<textarea name="sub" rows="2"></textarea></label>
+<div class="two"><label>WhatsApp number (country code + digits)<input name="whatsapp" inputmode="numeric"></label><label>Phone shown on site<input name="phone"></label></div>
+<label>Address<input name="address"></label>
+<label>Logo<div class="row" style="border:0"><img id="lgp" class="mark" alt="Logo" src="logo.png" style="width:56px;height:56px"><input type="file" id="lg" accept="image/*"><button type="button" class="btn o" id="lgx">Remove</button></div></label>
+<b>Theme</b><div class="chips" id="pre"></div>
+<div class="two"><label>Main colour<input type="color" name="accent"></label><label>Dark colour (footer, logo box)<input type="color" name="brand"></label></div>
+<label>Default look for visitors<select name="mode"><option value="auto">Match visitor's device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<button class="btn">Save settings</button><p class="mu" id="sm"></p></form></section>
 <section id="team" hidden><h2>Team</h2><form class="box" id="tf"><p class="mu">The person must first click "Create staff account" on this page. Then add their email here.</p><div class="two"><label>Email<input name="e" type="email" required></label><label>Role<select name="r"><option value="editor">Editor</option><option value="owner">Co-owner</option></select></label></div><button class="btn">Give access</button><p class="mu" id="tm"></p></form><div id="tl"></div></section>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="site.js"></script>
 <script>
-var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
+var C=window.TWJ,$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function F(f,n){return f.elements[n].value}
 async function boot(){var s=(await sb.auth.getSession()).data.session;if(!s){$("login").hidden=false;$("app").hidden=true;$("out").hidden=true;return}
 me=s.user;var r=await sb.from("admins").select("role").eq("user_id",me.id).maybeSingle();
 if(!r.data){$("lm").textContent="You are logged in but have no access yet. Ask the owner to add your email.";$("login").hidden=false;$("app").hidden=true;$("out").hidden=false;return}
-role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";load();if(role==="owner")team()}
+role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";$("set").hidden=role!=="owner";load();if(role==="owner")team()}
 $("lf").onsubmit=async function(v){v.preventDefault();var r=await sb.auth.signInWithPassword({email:F(v.target,"e"),password:F(v.target,"p")});if(r.error)$("lm").textContent=r.error.message;else boot()};
 $("su").onclick=async function(){var f=$("lf");if(!F(f,"e")||F(f,"p").length<6){$("lm").textContent="Enter email and a password (6+ characters) first.";return}var r=await sb.auth.signUp({email:F(f,"e"),password:F(f,"p")});$("lm").textContent=r.error?r.error.message:"Account created. Check your email if asked to confirm, then ask the owner for access."};
 $("out").onclick=async function(){await sb.auth.signOut();boot()};
@@ -52,5 +62,14 @@ else{var f=$("pf").elements;eid=x.id;f.title.value=x.title;f.category.value=x.ca
 $("tf").onsubmit=async function(v){v.preventDefault();var r=await sb.rpc("add_editor",{p_email:F(v.target,"e"),p_role:F(v.target,"r")});$("tm").textContent=r.error?r.error.message:"Access given.";team()};
 async function team(){var r=await sb.from("admins").select("*");$("tl").innerHTML=(r.data||[]).map(function(a){return '<div class="row"><span>'+e(a.email)+' · '+e(a.role)+'</span>'+(a.user_id!==me.id?'<button class="btn r" data-u="'+a.user_id+'">Remove</button>':'<span class="mu">you</span>')+'</div>'}).join("")}
 $("tl").onclick=async function(v){if(v.target.dataset.u&&confirm("Remove access?")){await sb.from("admins").delete().eq("user_id",v.target.dataset.u);team()}};
+var PR=[["Blue","#2f5bff","#0b1f4b"],["Black & White","#111111","#000000"],["Red & White","#d6342c","#8f1d17"],["Green","#12a150","#0b3d2a"],["Purple","#6a3df0","#2a1466"],["Orange","#f2711c","#3b1d08"]];
+$("pre").innerHTML=PR.map(function(p,i){return '<button type="button" class="chip" data-p="'+i+'">'+e(p[0])+'</button>'}).join("");
+function fillS(){var f=$("sf").elements;["name","tagline","sub","whatsapp","phone","address","accent","brand","mode"].forEach(function(k){f[k].value=S[k]||DEF[k]});paint()}
+$("pre").onclick=function(v){var i=v.target.dataset.p;if(i==null)return;S.accent=PR[i][1];S.brand=PR[i][2];fillS()};
+$("sf").oninput=function(v){var f=v.target;if(f.name){S[f.name]=f.value;if(f.name==="mode"){try{localStorage.removeItem("twj-theme")}catch(x){}}paint()}};
+$("lg").onchange=async function(v){var f=v.target.files[0];if(!f)return;$("sm").textContent="Uploading logo...";var p="logo-"+Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");var r=await sb.storage.from("photos").upload(p,f);if(r.error){$("sm").textContent=r.error.message;return}S.logo=sb.storage.from("photos").getPublicUrl(p).data.publicUrl;paint();$("sm").textContent="Logo changed. Click Save settings."};
+$("lgx").onclick=function(){S.logo="";paint()};
+$("sf").onsubmit=async function(v){v.preventDefault();S.whatsapp=String(S.whatsapp).replace(/\D/g,"");var r=await sb.from("site_settings").upsert({id:1,data:S});$("sm").textContent=r.error?r.error.message:"Settings saved. Your website is updated."};
+siteReady.then(fillS);
 boot();
 </script></body></html>
