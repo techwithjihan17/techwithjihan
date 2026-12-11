@@ -1,54 +1,120 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Admin – Tech with Jihan</title><link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body data-page="admin">
-<header><div class="w nav"><a class="logo" href="index.html"><img class="mark" alt="Logo" src="logo.png">Admin</a><span style="margin-left:auto"></span><button class="btn o" id="tt" type="button" title="Theme">🖥️</button> <button class="btn o" id="out" hidden>Log out</button></div></header>
+<title>Admin – Tech with Jihan</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="w nav"><a class="logo" href="index.html"><span class="mark">TWJ</span>Admin</a><span style="margin-left:auto"></span><button class="btn o" id="out" hidden>Log out</button></div></header>
 <main class="w"><section id="login"><h2>Login</h2><form class="box" id="lf"><label>Email<input name="e" type="email" required></label><label>Password<input name="p" type="password" required minlength="6"></label>
 <button class="btn">Login</button><button type="button" class="btn o" id="su">Create staff account</button><p class="mu" id="lm"></p></form></section>
 <div id="app" hidden>
 <section><h2 id="ft">Add product</h2><form class="box" id="pf" style="max-width:760px">
 <div class="two"><label>Title<input name="title" required placeholder="iPhone 12 (64 GB)"></label><label>Category<select name="category"><option>Second-hand phones</option><option>Covers</option><option>Tempered glass</option><option>Cables &amp; chargers</option><option>Earbuds &amp; headphones</option><option>Other</option></select></label></div>
-<div class="two"><label>Brand<input name="brand" placeholder="Apple"></label><label>My price (₹)<input name="price" type="number" min="0" required></label></div>
+<div class="two"><label>Brand<input name="brand" placeholder="Apple"></label><label>My price (₹) — set manually<input name="price" type="number" min="0" required></label></div>
 <div class="two"><label>Condition<input name="condition" placeholder="Superb, battery 88%"></label><label>Status<select name="status"><option value="available">Available</option><option value="sold">Sold</option><option value="hidden">Hidden</option></select></label></div>
-<label>Paste specs text here<textarea id="raw" rows="3" placeholder="Paste specification text from anywhere"></textarea></label><button type="button" class="btn o" id="af">Auto-fill specs</button>
+
+<div class="box" style="padding:14px">
+  <b>Import from Link / Text / Screenshot (Price stays manual)</b>
+  <div class="two">
+    <label>Product Link (Meesho / Flipkart / Old Site)<input id="imp-url" type="url" placeholder="https://..."></label>
+    <div style="display:flex;align-items:flex-end"><button type="button" class="btn" id="imp-fetch">Fetch Link</button></div>
+  </div>
+  <label>Paste specs, description, or photo URLs<textarea id="raw" rows="3" placeholder="Paste specification text or links from anywhere"></textarea></label>
+  <label>Or upload / paste screenshot (Ctrl+V)<input type="file" id="imp-shot" accept="image/*"></label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn o" id="af">Auto-fill specs</button>
+    <button type="button" class="btn o" id="imp-extract">Extract text &amp; photo links (keep Price blank)</button>
+  </div>
+</div>
+
 <label>Specs (one per line, Name: value)<textarea name="specs" rows="6"></textarea></label>
 <label>Photos (upload from phone or computer)<input type="file" id="fl" accept="image/*" multiple></label><div class="thumbs" id="th"></div>
 <div class="two"><button class="btn" id="sv">Save product</button><button type="button" class="btn o" id="cl">Clear</button></div><p class="mu" id="pm"></p></form></section>
 <section><h2>Products</h2><div id="list"></div></section>
-<section id="set" hidden><h2>Site settings</h2><form class="box" id="sf" style="max-width:760px">
-<label>Shop name<input name="name"></label><label>Main heading on home page<input name="tagline"></label>
-<label>Short description<textarea name="sub" rows="2"></textarea></label>
-<div class="two"><label>WhatsApp number (country code + digits)<input name="whatsapp" inputmode="numeric"></label><label>Phone shown on site<input name="phone"></label></div>
-<label>Address<input name="address"></label>
-<label>Logo<div class="row" style="border:0"><img id="lgp" class="mark" alt="Logo" src="logo.png" style="width:56px;height:56px"><input type="file" id="lg" accept="image/*"><button type="button" class="btn o" id="lgx">Remove</button></div></label>
-<b>Theme</b><div class="chips" id="pre"></div>
-<div class="two"><label>Main colour<input type="color" name="accent"></label><label>Dark colour (footer, logo box)<input type="color" name="brand"></label></div>
-<label>Default look for visitors<select name="mode"><option value="auto">Match visitor's device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-<button class="btn">Save settings</button><p class="mu" id="sm"></p></form></section>
 <section id="team" hidden><h2>Team</h2><form class="box" id="tf"><p class="mu">The person must first click "Create staff account" on this page. Then add their email here.</p><div class="two"><label>Email<input name="e" type="email" required></label><label>Role<select name="r"><option value="editor">Editor</option><option value="owner">Co-owner</option></select></label></div><button class="btn">Give access</button><p class="mu" id="tm"></p></form><div id="tl"></div></section>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
-var C=window.TWJ,$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
+var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function F(f,n){return f.elements[n].value}
 async function boot(){var s=(await sb.auth.getSession()).data.session;if(!s){$("login").hidden=false;$("app").hidden=true;$("out").hidden=true;return}
 me=s.user;var r=await sb.from("admins").select("role").eq("user_id",me.id).maybeSingle();
 if(!r.data){$("lm").textContent="You are logged in but have no access yet. Ask the owner to add your email.";$("login").hidden=false;$("app").hidden=true;$("out").hidden=false;return}
-role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";$("set").hidden=role!=="owner";load();if(role==="owner")team()}
+role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";load();if(role==="owner")team()}
 $("lf").onsubmit=async function(v){v.preventDefault();var r=await sb.auth.signInWithPassword({email:F(v.target,"e"),password:F(v.target,"p")});if(r.error)$("lm").textContent=r.error.message;else boot()};
 $("su").onclick=async function(){var f=$("lf");if(!F(f,"e")||F(f,"p").length<6){$("lm").textContent="Enter email and a password (6+ characters) first.";return}var r=await sb.auth.signUp({email:F(f,"e"),password:F(f,"p")});$("lm").textContent=r.error?r.error.message:"Account created. Check your email if asked to confirm, then ask the owner for access."};
 $("out").onclick=async function(){await sb.auth.signOut();boot()};
 function th(){$("th").innerHTML=photos.map(function(u,i){return '<div><img src="'+e(u)+'" alt=""><button type="button" data-i="'+i+'">×</button></div>'}).join("")}
 $("th").onclick=function(v){if(v.target.dataset.i){photos.splice(+v.target.dataset.i,1);th()}};
 $("fl").onchange=async function(v){$("pm").textContent="Uploading photos...";for(var f of v.target.files){var p=Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^\w.]/g,"_");var r=await sb.storage.from("photos").upload(p,f);if(r.error){$("pm").textContent=r.error.message;return}photos.push(sb.storage.from("photos").getPublicUrl(p).data.publicUrl)}v.target.value="";th();$("pm").textContent="Photos added."};
-$("af").onclick=function(){var t=$("raw").value,o=[],m;
-function a(k,v){if(v)o.push(k+": "+v)}
-m=t.match(/(\d+)\s*GB\s*RAM|RAM[:\s]*(\d+)\s*GB/i);a("RAM",m&&((m[1]||m[2])+" GB"));
-m=t.match(/(\d+)\s*(GB|TB)\s*(?:ROM|storage|internal)|(?:ROM|storage)[:\s]*(\d+)\s*(GB|TB)/i);a("Storage",m&&((m[1]||m[3])+" "+(m[2]||m[4])));
-m=t.match(/(\d+(?:\.\d+)?)\s*(?:inch|in\b|")/i);a("Display",m&&(m[1]+" inch"));
-m=t.match(/(\d+)\s*MP/i);a("Camera",m&&(m[1]+" MP"));
-m=t.match(/(\d{4,5})\s*mAh/i);a("Battery",m&&(m[1]+" mAh"));
-m=t.match(/(Snapdragon[^,\n]*|Dimensity[^,\n]*|Exynos[^,\n]*|A\d{2}\s*Bionic|Helio[^,\n]*)/i);a("Processor",m&&m[1].trim());
-var cur=$("pf").elements.specs;cur.value=(cur.value?cur.value+"\n":"")+o.join("\n");$("pm").textContent=o.length?"Specs filled. Please check them.":"Could not find specs in that text. Type them in manually."};
+
+function parseSpecsFromText(t){
+  var o=[],m;
+  function a(k,v){if(v)o.push(k+": "+v)}
+  m=t.match(/(\d+)\s*GB\s*RAM|RAM[:\s]*(\d+)\s*GB/i);a("RAM",m&&((m[1]||m[2])+" GB"));
+  m=t.match(/(\d+)\s*(GB|TB)\s*(?:ROM|storage|internal)|(?:ROM|storage)[:\s]*(\d+)\s*(GB|TB)/i);a("Storage",m&&((m[1]||m[3])+" "+(m[2]||m[4])));
+  m=t.match(/(\d+(?:\.\d+)?)\s*(?:inch|in\b|")/i);a("Display",m&&(m[1]+" inch"));
+  m=t.match(/(\d+)\s*MP/i);a("Camera",m&&(m[1]+" MP"));
+  m=t.match(/(\d{4,5})\s*mAh/i);a("Battery",m&&(m[1]+" mAh"));
+  m=t.match(/(Snapdragon[^,\n]*|Dimensity[^,\n]*|Exynos[^,\n]*|A\d{2}\s*Bionic|Helio[^,\n]*)/i);a("Processor",m&&m[1].trim());
+  return o;
+}
+
+$("af").onclick=function(){
+  var o=parseSpecsFromText($("raw").value);
+  var cur=$("pf").elements.specs;
+  cur.value=(cur.value?cur.value+"\n":"")+o.join("\n");
+  $("pm").textContent=o.length?"Specs filled. Please check them.":"Could not find specs in that text. Type them in manually.";
+};
+
+$("imp-extract").onclick=function(){
+  var raw=$("raw").value||"";
+  var lines=raw.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean);
+  var urls=raw.match(/https?:\/\/[^\s"'<>]+/gi)||[];
+  var imgs=urls.filter(function(u){return /\.(jpg|jpeg|png|webp|avif)(\?|$)/i.test(u)||u.indexOf("images")>-1||u.indexOf("rukminim")>-1||u.indexOf("meesho")>-1});
+  var nonUrl=lines.filter(function(l){return !/^https?:\/\//i.test(l)});
+  var f=$("pf").elements;
+  if(nonUrl[0]&&!f.title.value)f.title.value=nonUrl[0];
+  var sp=parseSpecsFromText(raw);
+  if(sp.length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+sp.join("\n");
+  else if(nonUrl.slice(1).length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+nonUrl.slice(1).join("\n");
+  if(imgs.length){photos=photos.concat(Array.from(new Set(imgs)));th()}
+  f.price.value="";
+  $("pm").textContent="Extracted details & kept Price blank for manual entry.";
+};
+
+$("imp-fetch").onclick=function(){
+  var u=($("imp-url").value||"").trim();
+  if(!u)return;
+  $("pm").textContent="Trying link fetch...";
+  fetch(u).then(function(r){return r.text()}).then(function(h){
+    var d=new DOMParser().parseFromString(h,"text/html");
+    var t=(d.querySelector('meta[property="og:title"]')&&d.querySelector('meta[property="og:title"]').content)||d.title||"";
+    var desc=(d.querySelector('meta[property="og:description"]')&&d.querySelector('meta[property="og:description"]').content)||"";
+    var f=$("pf").elements;
+    if(t.trim()&&!f.title.value)f.title.value=t.trim();
+    if(desc.trim()){$("raw").value=desc.trim();var sp=parseSpecsFromText(desc);if(sp.length)f.specs.value=(f.specs.value?f.specs.value+"\n":"")+sp.join("\n")}
+    f.price.value="";
+    $("pm").textContent="Fetched page info. Set Price manually.";
+  }).catch(function(){
+    $("pm").textContent="Site blocked direct browser fetch. Paste text/links or upload screenshot.";
+  });
+};
+
+function addShotFile(file){
+  if(!file)return;
+  var rd=new FileReader();
+  rd.onload=function(ev){
+    photos.push(ev.target.result);
+    th();
+    $("pf").elements.price.value="";
+    $("pm").textContent="Screenshot added. Fill title/specs & set Price manually.";
+  };
+  rd.readAsDataURL(file);
+}
+$("imp-shot").onchange=function(v){if(v.target.files&&v.target.files[0])addShotFile(v.target.files[0])};
+$("raw").addEventListener("paste",function(ev){
+  var items=(ev.clipboardData&&ev.clipboardData.items)||[];
+  for(var i=0;i<items.length;i++){if(items[i].type&&items[i].type.indexOf("image/")===0){addShotFile(items[i].getAsFile());break}}
+});
+
 function pspecs(t){var o={};t.split("\n").forEach(function(l){var i=l.indexOf(":");if(i>0)o[l.slice(0,i).trim()]=l.slice(i+1).trim()});return o}
 function clear(){$("pf").reset();photos=[];eid=null;th();$("ft").textContent="Add product"}$("cl").onclick=clear;
 $("pf").onsubmit=async function(v){v.preventDefault();var f=v.target,row={title:F(f,"title"),category:F(f,"category"),brand:F(f,"brand"),price:parseInt(F(f,"price"),10),condition:F(f,"condition"),status:F(f,"status"),specs:pspecs(F(f,"specs")),photos:photos};
@@ -62,14 +128,5 @@ else{var f=$("pf").elements;eid=x.id;f.title.value=x.title;f.category.value=x.ca
 $("tf").onsubmit=async function(v){v.preventDefault();var r=await sb.rpc("add_editor",{p_email:F(v.target,"e"),p_role:F(v.target,"r")});$("tm").textContent=r.error?r.error.message:"Access given.";team()};
 async function team(){var r=await sb.from("admins").select("*");$("tl").innerHTML=(r.data||[]).map(function(a){return '<div class="row"><span>'+e(a.email)+' · '+e(a.role)+'</span>'+(a.user_id!==me.id?'<button class="btn r" data-u="'+a.user_id+'">Remove</button>':'<span class="mu">you</span>')+'</div>'}).join("")}
 $("tl").onclick=async function(v){if(v.target.dataset.u&&confirm("Remove access?")){await sb.from("admins").delete().eq("user_id",v.target.dataset.u);team()}};
-var PR=[["Blue","#2f5bff","#0b1f4b"],["Black & White","#111111","#000000"],["Red & White","#d6342c","#8f1d17"],["Green","#12a150","#0b3d2a"],["Purple","#6a3df0","#2a1466"],["Orange","#f2711c","#3b1d08"]];
-$("pre").innerHTML=PR.map(function(p,i){return '<button type="button" class="chip" data-p="'+i+'">'+e(p[0])+'</button>'}).join("");
-function fillS(){var f=$("sf").elements;["name","tagline","sub","whatsapp","phone","address","accent","brand","mode"].forEach(function(k){f[k].value=S[k]||DEF[k]});paint()}
-$("pre").onclick=function(v){var i=v.target.dataset.p;if(i==null)return;S.accent=PR[i][1];S.brand=PR[i][2];fillS()};
-$("sf").oninput=function(v){var f=v.target;if(f.name){S[f.name]=f.value;if(f.name==="mode"){try{localStorage.removeItem("twj-theme")}catch(x){}}paint()}};
-$("lg").onchange=async function(v){var f=v.target.files[0];if(!f)return;$("sm").textContent="Uploading logo...";var p="logo-"+Date.now()+"-"+f.name.replace(/[^\w.]/g,"_");var r=await sb.storage.from("photos").upload(p,f);if(r.error){$("sm").textContent=r.error.message;return}S.logo=sb.storage.from("photos").getPublicUrl(p).data.publicUrl;paint();$("sm").textContent="Logo changed. Click Save settings."};
-$("lgx").onclick=function(){S.logo="";paint()};
-$("sf").onsubmit=async function(v){v.preventDefault();S.whatsapp=String(S.whatsapp).replace(/\D/g,"");var r=await sb.from("site_settings").upsert({id:1,data:S});$("sm").textContent=r.error?r.error.message:"Settings saved. Your website is updated."};
-siteReady.then(fillS);
 boot();
 </script></body></html>
