@@ -69,3 +69,7 @@ footer{background:#0b1f4b;color:#fff;padding:22px 0;font-size:14px;margin-top:20
 .rowx{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}
 .rowx .card{flex:0 0 210px}
 #tt{padding:8px 12px;font-size:16px;line-height:1}
+/* Fix: dark/black theme mein labels dikhein */
+label {
+  color: inherit !important;
+}
