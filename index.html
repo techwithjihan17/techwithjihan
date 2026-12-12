@@ -2,19 +2,27 @@
 <title>Tech with Jihan – Mobile Repair, Accessories & Second-Hand Phones</title>
 <meta name="description" content="Mobile repair, accessories and quality-checked second-hand phones in New Town, Kolkata."><link rel="stylesheet" href="style.css"></head><body>
 <header><div class="w nav">
-  <a class="logo" href="#"><span class="mark">TWJ</span>Tech with Jihan</a>
+  <a class="logo" href="#"><span class="mark" id="brand-mark">TWJ</span><span id="brand-name">Tech with Jihan</span></a>
   <div class="mode-switch" role="tablist" aria-label="Mode">
     <button type="button" class="mode-btn active" data-mode="buy">Buy</button>
     <button type="button" class="mode-btn" data-mode="sell">Sell</button>
     <button type="button" class="mode-btn" data-mode="repair">Repair</button>
   </div>
-  <a class="btn" id="wa" href="#">WhatsApp</a>
+  <div class="nav-r">
+    <select id="user-theme" aria-label="Theme" style="width:auto;padding:7px 10px;font-size:12px">
+      <option value="auto">Device Theme</option>
+      <option value="dark">Dark</option>
+      <option value="black">Black</option>
+      <option value="light">White</option>
+    </select>
+    <a class="btn" id="wa" href="#">WhatsApp</a>
+  </div>
 </div></header>
 
 <main class="w">
   <section style="padding-bottom:8px">
-    <h1 style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1>
-    <p class="mu">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
+    <h1 id="hero-title" style="font-size:clamp(28px,6vw,46px)">Phones fixed. Phones found.</h1>
+    <p class="mu" id="hero-sub">Repair, accessories and quality-checked second-hand phones. iPhone, Android, all brands.</p>
   </section>
 
   <div id="view-buy">
@@ -86,17 +94,74 @@
   </section>
 </main>
 
-<footer><div class="w">Tech with Jihan · Hatisala, Six Lane, New Town, Kolkata – 700135 · <a style="color:#fff" href="tel:+917439096206">+91 74390 96206</a></div></footer>
+<footer id="site-footer"><div class="w" id="footer-text">Tech with Jihan · Hatisala, Six Lane, New Town, Kolkata – 700135 · <a style="color:inherit" href="tel:+917439096206">+91 74390 96206</a></div></footer>
 <dialog id="dlg"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},P=[];
+var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},P=[],SITE_CFG={};
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function rs(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
-function wa(t){return "https://wa.me/"+C.WHATSAPP+"?text="+encodeURIComponent(t)}
+function wa(t){return "https://wa.me/"+(SITE_CFG.whatsapp||C.WHATSAPP)+"?text="+encodeURIComponent(t)}
 $("wa").href=wa("Hi Tech with Jihan, I have a question.");
+
+function applyThemeClass(mode){
+  document.body.classList.remove("theme-dark","theme-black","theme-light");
+  if(mode==="dark")document.body.classList.add("theme-dark");
+  else if(mode==="black")document.body.classList.add("theme-black");
+  else if(mode==="light")document.body.classList.add("theme-light");
+}
+
+function initUserTheme(){
+  var saved=localStorage.getItem("twj_user_theme")||(SITE_CFG.default_theme||"auto");
+  if($("user-theme"))$("user-theme").value=saved;
+  applyThemeClass(saved);
+}
+if($("user-theme")){
+  $("user-theme").onchange=function(){
+    var v=$("user-theme").value;
+    localStorage.setItem("twj_user_theme",v);
+    applyThemeClass(v);
+  };
+}
+initUserTheme();
+
+function applySiteSettings(s){
+  if(!s)return;
+  SITE_CFG=s;
+  if(s.site_name){
+    $("brand-name").textContent=s.site_name;
+    document.title=s.site_name+" – Mobile Repair, Accessories & Second-Hand Phones";
+  }
+  if(s.logo_url){
+    $("brand-mark").innerHTML='<img src="'+e(s.logo_url)+'" alt="Logo">';
+  }else if(s.logo_text){
+    $("brand-mark").textContent=s.logo_text;
+  }
+  if(s.tagline)$("hero-title").textContent=s.tagline;
+  if(s.subtitle)$("hero-sub").textContent=s.subtitle;
+  if(s.accent_color){
+    document.documentElement.style.setProperty("--ac",s.accent_color);
+  }
+  if(s.bg_color)document.body.style.background=s.bg_color;
+  if(s.surface_color)document.documentElement.style.setProperty("--sf",s.surface_color);
+  if(s.text_color)document.body.style.color=s.text_color;
+  if(s.footer_text){
+    var ph=s.phone||"+91 74390 96206";
+    var clean=ph.replace(/[^+\d]/g,"");
+    $("footer-text").innerHTML=e(s.footer_text)+' · <a style="color:inherit" href="tel:'+e(clean)+'">'+e(ph)+'</a>';
+  }
+  if(!localStorage.getItem("twj_user_theme")&&s.default_theme){
+    if($("user-theme"))$("user-theme").value=s.default_theme;
+    applyThemeClass(s.default_theme);
+  }
+  $("wa").href=wa("Hi "+(s.site_name||"Tech with Jihan")+", I have a question.");
+}
+
+sb.from("site_settings").select("*").limit(1).then(function(r){
+  if(!r.error&&r.data&&r.data[0])applySiteSettings(r.data[0]);
+}).catch(function(){});
 
 function bargainRule(price){
   var p=Math.max(500,Number(price)||0),cut=300;
@@ -165,9 +230,9 @@ $("q").oninput=draw;$("sort").onchange=draw;
 
 function openView(x){
   var sp=x.specs||{},ph=photosOf(x);
-  $("dlg").innerHTML='<h2>'+e(x.title)+'</h2><div class="pr">'+rs(x.price)+'</div><div class="gal">'+ph.map(function(u){return '<img src="'+e(u)+'" alt="">'}).join("")+'</div><p class="mu">'+e(x.condition||"")+'</p><div class="spec">'+Object.keys(sp).map(function(k){return '<span class="mu">'+e(k)+'</span><b>'+e(sp[k])+'</b>'}).join("")+'</div><form id="of" style="display:grid;gap:10px;margin-top:14px"><input name="n" placeholder="Your name" required><input name="p" type="tel" placeholder="Phone number" required><button class="btn">'+(x.status==="sold"?'Ask for similar':'Reserve on WhatsApp')+'</button><button type="button" class="btn o" onclick="dlg.close()">Close</button></form><p class="mu">Sold by Tech with Jihan.</p>';
+  $("dlg").innerHTML='<h2>'+e(x.title)+'</h2><div class="pr">'+rs(x.price)+'</div><div class="gal">'+ph.map(function(u){return '<img src="'+e(u)+'" alt="">'}).join("")+'</div><p class="mu">'+e(x.condition||"")+'</p><div class="spec">'+Object.keys(sp).map(function(k){return '<span class="mu">'+e(k)+'</span><b>'+e(sp[k])+'</b>'}).join("")+'</div><form id="of" style="display:grid;gap:10px;margin-top:14px"><input name="n" placeholder="Your name" required><input name="p" type="tel" placeholder="Phone number" required><button class="btn">'+(x.status==="sold"?'Ask for similar':'Reserve on WhatsApp')+'</button><button type="button" class="btn o" onclick="dlg.close()">Close</button></form><p class="mu">Sold by '+(SITE_CFG.site_name||"Tech with Jihan")+'.</p>';
   $("dlg").showModal();
-  $("of").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Hi Tech with Jihan, I am interested in: "+x.title+" ("+rs(x.price)+")\nName: "+f.get("n")+"\nPhone: "+f.get("p")),"_blank")};
+  $("of").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Hi "+(SITE_CFG.site_name||"Tech with Jihan")+", I am interested in: "+x.title+" ("+rs(x.price)+")\nName: "+f.get("n")+"\nPhone: "+f.get("p")),"_blank")};
 }
 
 function openBargain(x){
