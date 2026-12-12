@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Admin – Tech with Jihan</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="w nav"><a class="logo" href="index.html"><span class="mark">TWJ</span>Admin</a><span style="margin-left:auto"></span><button class="btn o" id="out" hidden>Log out</button></div></header>
+<header><div class="w nav"><a class="logo" href="index.html"><span class="mark" id="adm-mark">TWJ</span><span id="adm-title">Admin</span></a><span style="margin-left:auto"></span><button class="btn o" id="out" hidden>Log out</button></div></header>
 <main class="w"><section id="login"><h2>Login</h2><form class="box" id="lf"><label>Email<input name="e" type="email" required></label><label>Password<input name="p" type="password" required minlength="6"></label>
 <button class="btn">Login</button><button type="button" class="btn o" id="su">Create staff account</button><p class="mu" id="lm"></p></form></section>
 <div id="app" hidden>
@@ -70,6 +70,42 @@
 var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[],sid=null;
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function F(f,n){return f.elements[n].value}
+
+function applyAdminPreview(d){
+  if(!d)return;
+  if(d.logo_url){
+    $("adm-mark").innerHTML='<img src="'+e(d.logo_url)+'" alt="Logo">';
+  }else if(d.logo_text){
+    $("adm-mark").textContent=d.logo_text;
+  }
+  if(d.site_name){
+    $("adm-title").textContent=d.site_name+" · Admin";
+    document.title=d.site_name+" – Admin";
+  }
+  if(d.accent_color)document.documentElement.style.setProperty("--ac",d.accent_color);
+  if(d.bg_color)document.documentElement.style.setProperty("--bg",d.bg_color);
+  if(d.surface_color)document.documentElement.style.setProperty("--sf",d.surface_color);
+  if(d.text_color)document.documentElement.style.setProperty("--tx",d.text_color);
+}
+
+function readFormSettings(){
+  var f=$("ssf").elements;
+  return {
+    site_name:F(f,"site_name").trim()||"Tech with Jihan",
+    logo_text:F(f,"logo_text").trim()||"TWJ",
+    logo_url:F(f,"logo_url").trim(),
+    tagline:F(f,"tagline").trim()||"Phones fixed. Phones found.",
+    subtitle:F(f,"subtitle").trim(),
+    footer_text:F(f,"footer_text").trim(),
+    phone:F(f,"phone").trim(),
+    default_theme:F(f,"default_theme"),
+    accent_color:F(f,"accent_color"),
+    bg_color:F(f,"bg_color"),
+    surface_color:F(f,"surface_color"),
+    text_color:F(f,"text_color")
+  };
+}
+
 async function boot(){var s=(await sb.auth.getSession()).data.session;if(!s){$("login").hidden=false;$("app").hidden=true;$("out").hidden=true;return}
 me=s.user;var r=await sb.from("admins").select("role").eq("user_id",me.id).maybeSingle();
 if(!r.data){$("lm").textContent="You are logged in but have no access yet. Ask the owner to add your email.";$("login").hidden=false;$("app").hidden=true;$("out").hidden=false;return}
@@ -84,12 +120,19 @@ $("theme-preset").onchange=function(){
   else if(p==="rw"){sf.accent_color.value="#dc2626";sf.bg_color.value="#fff5f5";sf.surface_color.value="#ffffff";sf.text_color.value="#1f0909"}
   else if(p==="blue"){sf.accent_color.value="#2f5bff";sf.bg_color.value="#f6f8fd";sf.surface_color.value="#ffffff";sf.text_color.value="#0b1f4b"}
   else if(p==="emerald"){sf.accent_color.value="#16a34a";sf.bg_color.value="#071a12";sf.surface_color.value="#0e291e";sf.text_color.value="#ecfdf5"}
+  applyAdminPreview(readFormSettings());
 };
 
 $("reset-colors").onclick=function(){
   var sf=$("ssf").elements;
   sf.accent_color.value="#2f5bff";sf.bg_color.value="#f6f8fd";sf.surface_color.value="#ffffff";sf.text_color.value="#0b1f4b";sf.default_theme.value="auto";
+  applyAdminPreview(readFormSettings());
 };
+
+["site_name","logo_text","logo_url","accent_color","bg_color","surface_color","text_color"].forEach(function(k){
+  var el=$("ssf").elements[k];
+  if(el)el.addEventListener("input",function(){applyAdminPreview(readFormSettings())});
+});
 
 $("logo-file").onchange=async function(v){
   var file=v.target.files&&v.target.files[0];if(!file)return;
@@ -98,6 +141,7 @@ $("logo-file").onchange=async function(v){
   var r=await sb.storage.from("photos").upload(p,file);
   if(r.error){$("ssm").textContent=r.error.message;return}
   $("ssf").elements.logo_url.value=sb.storage.from("photos").getPublicUrl(p).data.publicUrl;
+  applyAdminPreview(readFormSettings());
   $("ssm").textContent="Logo uploaded. Click Save Website Settings.";
 };
 
@@ -117,27 +161,16 @@ async function loadSettingsForm(){
   if(d.bg_color)sf.bg_color.value=d.bg_color;
   if(d.surface_color)sf.surface_color.value=d.surface_color;
   if(d.text_color)sf.text_color.value=d.text_color;
+  applyAdminPreview(d);
 }
 
 $("ssf").onsubmit=async function(v){
-  v.preventDefault();var f=v.target;
-  var row={
-    site_name:F(f,"site_name").trim()||"Tech with Jihan",
-    logo_text:F(f,"logo_text").trim()||"TWJ",
-    logo_url:F(f,"logo_url").trim(),
-    tagline:F(f,"tagline").trim()||"Phones fixed. Phones found.",
-    subtitle:F(f,"subtitle").trim(),
-    footer_text:F(f,"footer_text").trim(),
-    phone:F(f,"phone").trim(),
-    default_theme:F(f,"default_theme"),
-    accent_color:F(f,"accent_color"),
-    bg_color:F(f,"bg_color"),
-    surface_color:F(f,"surface_color"),
-    text_color:F(f,"text_color")
-  };
+  v.preventDefault();
+  var row=readFormSettings();
+  applyAdminPreview(row);
   var r=sid?await sb.from("site_settings").update(row).eq("id",sid):await sb.from("site_settings").insert(row).select();
   if(!r.error&&!sid&&r.data&&r.data[0])sid=r.data[0].id;
-  $("ssm").textContent=r.error?r.error.message:"Website settings saved.";
+  $("ssm").textContent=r.error?r.error.message:"Website settings saved & applied.";
 };
 
 function th(){$("th").innerHTML=photos.map(function(u,i){return '<div><img src="'+e(u)+'" alt=""><button type="button" data-i="'+i+'">×</button></div>'}).join("")}
