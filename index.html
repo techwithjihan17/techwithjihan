@@ -9,7 +9,12 @@
     <button type="button" class="mode-btn" data-mode="repair">Repair</button>
   </div>
   <div class="nav-r">
-    <button type="button" class="btn o" id="tt" title="Theme">🖥️</button>
+    <select id="user-theme" aria-label="Theme" style="width:auto;padding:7px 10px;font-size:12px">
+      <option value="auto">Device Theme</option>
+      <option value="dark">Dark</option>
+      <option value="black">Black</option>
+      <option value="light">White</option>
+    </select>
     <a class="btn" id="wa" href="#">WhatsApp</a>
   </div>
 </div></header>
@@ -21,17 +26,15 @@
   </section>
 
   <div id="view-buy">
-    <div class="two search-row" style="margin-bottom:6px">
+    <div class="chips" id="chips">
+      <button type="button" class="chip on" data-jump="#sec-phones">Second-Hand Phones</button>
+      <button type="button" class="chip" data-jump="#sec-covers">Phone Covers</button>
+      <button type="button" class="chip" data-jump="#sec-accessories">Accessories</button>
+    </div>
+    <div class="two" style="margin-bottom:14px">
       <input id="q" type="search" placeholder="Search phones, covers, cables">
       <select id="sort"><option value="">Newest</option><option value="a">Price: low to high</option><option value="d">Price: high to low</option></select>
     </div>
-    <div class="tiles" id="tiles">
-      <button type="button" class="tile" data-jump="#sec-offers"><i>🏷️</i>Offers</button>
-      <button type="button" class="tile" data-jump="#sec-phones"><i>📱</i>Phones</button>
-      <button type="button" class="tile" data-jump="#sec-accessories"><i>🎧</i>Accessories</button>
-      <button type="button" class="tile" data-jump="#sec-covers"><i>🛡️</i>Covers</button>
-    </div>
-    <div id="sec-offers"><div class="sec-head"><h2 id="offers-h">Offers for you</h2></div><div class="rowx" id="grid-offers"></div></div>
 
     <div id="sec-phones">
       <div class="sec-head"><h2>Second-Hand Phones</h2><span class="cnt" id="cnt-phones">0</span></div>
@@ -103,22 +106,26 @@ function rs(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
 function wa(t){return "https://wa.me/"+(SITE_CFG.whatsapp||C.WHATSAPP)+"?text="+encodeURIComponent(t)}
 $("wa").href=wa("Hi Tech with Jihan, I have a question.");
 
-var ACC="#2f5bff",THEMES=["auto","light","dark","black"],ICON={auto:"🖥️",light:"☀️",dark:"🌙",black:"⚫"};
-function curTheme(){return localStorage.getItem("twj_user_theme")||SITE_CFG.default_theme||"auto"}
-function lum(h){var n=parseInt(h.slice(1),16);return(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255}
-function isDark(){var m=curTheme();return m==="dark"||m==="black"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches)}
-function paintColors(){var a=ACC;if(isDark()&&lum(a)<.3)a="#ffffff";var h=document.documentElement.style;h.setProperty("--ac",a);h.setProperty("--acx",lum(a)>.6?"#000":"#fff")}
 function applyThemeClass(mode){
   document.body.classList.remove("theme-dark","theme-black","theme-light");
   if(mode==="dark")document.body.classList.add("theme-dark");
   else if(mode==="black")document.body.classList.add("theme-black");
   else if(mode==="light")document.body.classList.add("theme-light");
-  paintColors();
-  $("tt").textContent=ICON[mode]||"🖥️";
 }
-$("tt").onclick=function(){var n=THEMES[(THEMES.indexOf(curTheme())+1)%THEMES.length];localStorage.setItem("twj_user_theme",n);applyThemeClass(n)};
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change",paintColors);
-applyThemeClass(curTheme());
+
+function initUserTheme(){
+  var saved=localStorage.getItem("twj_user_theme")||(SITE_CFG.default_theme||"auto");
+  if($("user-theme"))$("user-theme").value=saved;
+  applyThemeClass(saved);
+}
+if($("user-theme")){
+  $("user-theme").onchange=function(){
+    var v=$("user-theme").value;
+    localStorage.setItem("twj_user_theme",v);
+    applyThemeClass(v);
+  };
+}
+initUserTheme();
 
 function applySiteSettings(s){
   if(!s)return;
@@ -134,20 +141,21 @@ function applySiteSettings(s){
   }
   if(s.tagline)$("hero-title").textContent=s.tagline;
   if(s.subtitle)$("hero-sub").textContent=s.subtitle;
-  var hs=document.documentElement.style;
-  if(s.accent_color)ACC=s.accent_color;
-  if(s.bg_color)hs.setProperty("--l-bg",s.bg_color);
-  if(s.surface_color)hs.setProperty("--l-sf",s.surface_color);
-  if(s.text_color)hs.setProperty("--l-tx",s.text_color);
+  if(s.accent_color){
+    document.documentElement.style.setProperty("--ac",s.accent_color);
+  }
+  if(s.bg_color)document.body.style.background=s.bg_color;
+  if(s.surface_color)document.documentElement.style.setProperty("--sf",s.surface_color);
+  if(s.text_color)document.body.style.color=s.text_color;
   if(s.footer_text){
     var ph=s.phone||"+91 74390 96206";
     var clean=ph.replace(/[^+\d]/g,"");
     $("footer-text").innerHTML=e(s.footer_text)+' · <a style="color:inherit" href="tel:'+e(clean)+'">'+e(ph)+'</a>';
   }
   if(!localStorage.getItem("twj_user_theme")&&s.default_theme){
+    if($("user-theme"))$("user-theme").value=s.default_theme;
     applyThemeClass(s.default_theme);
   }
-  applyThemeClass(curTheme());
   $("wa").href=wa("Hi "+(s.site_name||"Tech with Jihan")+", I have a question.");
 }
 
@@ -200,7 +208,7 @@ document.querySelectorAll("[data-jump]").forEach(function(ch){
 
 function cardHtml(x,canBargain){
   var ph=photosOf(x),r=canBargain?bargainRule(x.price):null;
-  return '<article class="card"><div class="ph" data-v="'+x.id+'">'+(ph[0]?'<img loading="lazy" src="'+e(ph[0])+'" alt="'+e(x.title)+'">':'📱')+(x.status==="sold"?'<span class="tag">SOLD</span>':x.featured?'<span class="tag" style="background:var(--ac);color:var(--acx)">OFFER</span>':'')+'</div><div class="cb"><b>'+e(x.title)+'</b><div class="mu">'+e(x.condition||x.category||"")+'</div>'+(canBargain?'<div class="bghint">Bargain from '+rs(r.minOffer)+'</div>':'')+'<div class="pr">'+rs(x.price)+'</div></div><div class="ca"><button type="button" class="btn o sm" data-v="'+x.id+'">View</button>'+(canBargain&&x.status!=="sold"?'<button type="button" class="btn bg sm" data-b="'+x.id+'">Bargain</button>':'')+'</div></article>';
+  return '<article class="card"><div class="ph" data-v="'+x.id+'">'+(ph[0]?'<img loading="lazy" src="'+e(ph[0])+'" alt="'+e(x.title)+'">':'📱')+(x.status==="sold"?'<span class="tag">SOLD</span>':'')+'</div><div class="cb"><b>'+e(x.title)+'</b><div class="mu">'+e(x.condition||x.category||"")+'</div>'+(canBargain?'<div class="bghint">Bargain from '+rs(r.minOffer)+'</div>':'')+'<div class="pr">'+rs(x.price)+'</div></div><div class="ca"><button type="button" class="btn o sm" data-v="'+x.id+'">View</button>'+(canBargain&&x.status!=="sold"?'<button type="button" class="btn bg sm" data-b="'+x.id+'">Bargain</button>':'')+'</div></article>';
 }
 
 function draw(){
@@ -215,11 +223,6 @@ function draw(){
     $("grid-"+k).innerHTML=B[k].map(function(x){return cardHtml(x,k==="phones")}).join("");
     $("msg-"+k).textContent=B[k].length?"":"No items yet.";
   });
-  var o=L.filter(function(x){return x.featured&&x.status!=="sold"});
-  $("offers-h").textContent=o.length?"Offers for you":"New arrivals";
-  if(!o.length)o=L.slice(0,8);
-  $("grid-offers").innerHTML=o.map(function(x){return cardHtml(x,bucketOf(x)==="phones")}).join("");
-  $("sec-offers").hidden=!o.length;
 }
 
 sb.from("products").select("*").order("created_at",{ascending:false}).then(function(r){P=r.data||[];draw()});
@@ -255,6 +258,4 @@ document.addEventListener("click",function(ev){
 
 $("sf").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Sell Phone Request\nName: "+f.get("n")+"\nPhone: "+f.get("p")+"\nModel: "+f.get("m")+"\nCondition: "+f.get("c")+"\nExpected: "+rs(f.get("e"))+"\nBox/Bill/Charger: "+f.get("b")+"\nNotes: "+(f.get("d")||"-")),"_blank")};
 $("rf").onsubmit=function(v){v.preventDefault();var f=new FormData(v.target);window.open(wa("Repair request\nName: "+f.get("n")+"\nPhone: "+f.get("p")+"\nModel: "+f.get("m")+"\nService: "+f.get("s")+"\nProblem: "+(f.get("d")||"-")),"_blank")};
-  <script src="site.js
-"></script>
 </script></body></html>
