@@ -4,6 +4,42 @@
 <main class="w"><section id="login"><h2>Login</h2><form class="box" id="lf"><label>Email<input name="e" type="email" required></label><label>Password<input name="p" type="password" required minlength="6"></label>
 <button class="btn">Login</button><button type="button" class="btn o" id="su">Create staff account</button><p class="mu" id="lm"></p></form></section>
 <div id="app" hidden>
+
+<section id="site-settings-sec">
+  <h2>Website &amp; Theme Settings (Logo, Colors, Name, Text)</h2>
+  <form class="box" id="ssf">
+    <div class="two">
+      <label>Site Name<input name="site_name" placeholder="Tech with Jihan"></label>
+      <label>Logo Badge Text<input name="logo_text" maxlength="5" placeholder="TWJ"></label>
+    </div>
+    <label>Tagline (H1)<input name="tagline" placeholder="Phones fixed. Phones found."></label>
+    <label>Description / Subtitle<textarea name="subtitle" rows="2" placeholder="Repair, accessories and quality-checked second-hand phones..."></textarea></label>
+    <div class="two">
+      <label>Address / Footer Text<input name="footer_text" placeholder="Tech with Jihan · Hatisala, Six Lane, New Town, Kolkata – 700135"></label>
+      <label>Phone / WhatsApp Number<input name="phone" placeholder="+91 74390 96206"></label>
+    </div>
+    <div class="two">
+      <label>Default User Theme<select name="default_theme"><option value="auto">Device Theme</option><option value="dark">Dark</option><option value="black">Black</option><option value="light">White</option></select></label>
+      <label>Quick Preset<select id="theme-preset"><option value="">Custom / Keep Current</option><option value="bw">Black &amp; White</option><option value="rw">Red &amp; White</option><option value="blue">Blue &amp; White</option><option value="emerald">Green &amp; Dark</option></select></label>
+    </div>
+    <div class="two">
+      <label>Accent Color<input name="accent_color" type="color" value="#2f5bff"></label>
+      <label>Background Color<input name="bg_color" type="color" value="#f6f8fd"></label>
+    </div>
+    <div class="two">
+      <label>Card / Panel Color<input name="surface_color" type="color" value="#ffffff"></label>
+      <label>Text Color<input name="text_color" type="color" value="#0b1f4b"></label>
+    </div>
+    <label>Upload Custom Logo Image<input type="file" id="logo-file" accept="image/*"></label>
+    <label>Or Logo Image URL<input name="logo_url" placeholder="https://... or leave blank for badge text"></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="submit" class="btn">Save Website Settings</button>
+      <button type="button" class="btn o" id="reset-colors">Reset Colors</button>
+    </div>
+    <p class="mu" id="ssm"></p>
+  </form>
+</section>
+
 <section><h2 id="ft">Add product</h2><form class="box" id="pf" style="max-width:760px">
 <div class="two"><label>Title<input name="title" required placeholder="iPhone 12 (64 GB)"></label><label>Category<select name="category"><option>Second-hand phones</option><option>Covers</option><option>Tempered glass</option><option>Cables &amp; chargers</option><option>Earbuds &amp; headphones</option><option>Other</option></select></label></div>
 <div class="two"><label>Brand<input name="brand" placeholder="Apple"></label><label>My price (₹) — set manually<input name="price" type="number" min="0" required></label></div>
@@ -31,16 +67,79 @@
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
-var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[];
+var C=window.TWJ,sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_KEY),$=function(i){return document.getElementById(i)},me,role,photos=[],eid=null,P=[],sid=null;
 function e(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function F(f,n){return f.elements[n].value}
 async function boot(){var s=(await sb.auth.getSession()).data.session;if(!s){$("login").hidden=false;$("app").hidden=true;$("out").hidden=true;return}
 me=s.user;var r=await sb.from("admins").select("role").eq("user_id",me.id).maybeSingle();
 if(!r.data){$("lm").textContent="You are logged in but have no access yet. Ask the owner to add your email.";$("login").hidden=false;$("app").hidden=true;$("out").hidden=false;return}
-role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";load();if(role==="owner")team()}
+role=r.data.role;$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;$("team").hidden=role!=="owner";loadSettingsForm();load();if(role==="owner")team()}
 $("lf").onsubmit=async function(v){v.preventDefault();var r=await sb.auth.signInWithPassword({email:F(v.target,"e"),password:F(v.target,"p")});if(r.error)$("lm").textContent=r.error.message;else boot()};
 $("su").onclick=async function(){var f=$("lf");if(!F(f,"e")||F(f,"p").length<6){$("lm").textContent="Enter email and a password (6+ characters) first.";return}var r=await sb.auth.signUp({email:F(f,"e"),password:F(f,"p")});$("lm").textContent=r.error?r.error.message:"Account created. Check your email if asked to confirm, then ask the owner for access."};
 $("out").onclick=async function(){await sb.auth.signOut();boot()};
+
+$("theme-preset").onchange=function(){
+  var sf=$("ssf").elements,p=$("theme-preset").value;
+  if(p==="bw"){sf.accent_color.value="#111111";sf.bg_color.value="#ffffff";sf.surface_color.value="#f5f5f5";sf.text_color.value="#000000"}
+  else if(p==="rw"){sf.accent_color.value="#dc2626";sf.bg_color.value="#fff5f5";sf.surface_color.value="#ffffff";sf.text_color.value="#1f0909"}
+  else if(p==="blue"){sf.accent_color.value="#2f5bff";sf.bg_color.value="#f6f8fd";sf.surface_color.value="#ffffff";sf.text_color.value="#0b1f4b"}
+  else if(p==="emerald"){sf.accent_color.value="#16a34a";sf.bg_color.value="#071a12";sf.surface_color.value="#0e291e";sf.text_color.value="#ecfdf5"}
+};
+
+$("reset-colors").onclick=function(){
+  var sf=$("ssf").elements;
+  sf.accent_color.value="#2f5bff";sf.bg_color.value="#f6f8fd";sf.surface_color.value="#ffffff";sf.text_color.value="#0b1f4b";sf.default_theme.value="auto";
+};
+
+$("logo-file").onchange=async function(v){
+  var file=v.target.files&&v.target.files[0];if(!file)return;
+  $("ssm").textContent="Uploading logo...";
+  var p="logos/"+Date.now()+"-"+file.name.replace(/[^\w.]/g,"_");
+  var r=await sb.storage.from("photos").upload(p,file);
+  if(r.error){$("ssm").textContent=r.error.message;return}
+  $("ssf").elements.logo_url.value=sb.storage.from("photos").getPublicUrl(p).data.publicUrl;
+  $("ssm").textContent="Logo uploaded. Click Save Website Settings.";
+};
+
+async function loadSettingsForm(){
+  var r=await sb.from("site_settings").select("*").limit(1);
+  if(r.error||!r.data||!r.data[0])return;
+  var d=r.data[0];sid=d.id;var sf=$("ssf").elements;
+  if(d.site_name)sf.site_name.value=d.site_name;
+  if(d.logo_text)sf.logo_text.value=d.logo_text;
+  if(d.logo_url)sf.logo_url.value=d.logo_url;
+  if(d.tagline)sf.tagline.value=d.tagline;
+  if(d.subtitle)sf.subtitle.value=d.subtitle;
+  if(d.footer_text)sf.footer_text.value=d.footer_text;
+  if(d.phone)sf.phone.value=d.phone;
+  if(d.default_theme)sf.default_theme.value=d.default_theme;
+  if(d.accent_color)sf.accent_color.value=d.accent_color;
+  if(d.bg_color)sf.bg_color.value=d.bg_color;
+  if(d.surface_color)sf.surface_color.value=d.surface_color;
+  if(d.text_color)sf.text_color.value=d.text_color;
+}
+
+$("ssf").onsubmit=async function(v){
+  v.preventDefault();var f=v.target;
+  var row={
+    site_name:F(f,"site_name").trim()||"Tech with Jihan",
+    logo_text:F(f,"logo_text").trim()||"TWJ",
+    logo_url:F(f,"logo_url").trim(),
+    tagline:F(f,"tagline").trim()||"Phones fixed. Phones found.",
+    subtitle:F(f,"subtitle").trim(),
+    footer_text:F(f,"footer_text").trim(),
+    phone:F(f,"phone").trim(),
+    default_theme:F(f,"default_theme"),
+    accent_color:F(f,"accent_color"),
+    bg_color:F(f,"bg_color"),
+    surface_color:F(f,"surface_color"),
+    text_color:F(f,"text_color")
+  };
+  var r=sid?await sb.from("site_settings").update(row).eq("id",sid):await sb.from("site_settings").insert(row).select();
+  if(!r.error&&!sid&&r.data&&r.data[0])sid=r.data[0].id;
+  $("ssm").textContent=r.error?r.error.message:"Website settings saved.";
+};
+
 function th(){$("th").innerHTML=photos.map(function(u,i){return '<div><img src="'+e(u)+'" alt=""><button type="button" data-i="'+i+'">×</button></div>'}).join("")}
 $("th").onclick=function(v){if(v.target.dataset.i){photos.splice(+v.target.dataset.i,1);th()}};
 $("fl").onchange=async function(v){$("pm").textContent="Uploading photos...";for(var f of v.target.files){var p=Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^\w.]/g,"_");var r=await sb.storage.from("photos").upload(p,f);if(r.error){$("pm").textContent=r.error.message;return}photos.push(sb.storage.from("photos").getPublicUrl(p).data.publicUrl)}v.target.value="";th();$("pm").textContent="Photos added."};
