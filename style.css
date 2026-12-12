@@ -1,34 +1,95 @@
-/* ===== THEME FIX: Black / Dark sahi dikhein ===== */
-.theme-black, .theme-black body {
-  background: #000 !important;
-  color: #fff !important;
+:root {
+    --bg-main: #ffffff;
+    --text-main: #000000;
+    --header-bg: #ffffff;
+    --header-text: #0B1F4B;
+    --accent: #2F5BFF;
+    --border: #e0e0e0;
 }
-.theme-dark, .theme-dark body {
-  background: #081230 !important;
-  color: #eef2ff !important;
+
+[data-theme="dark"] {
+    --bg-main: #121212;
+    --text-main: #ffffff;
+    --header-bg: #1e1e1e;
+    --header-text: #ffffff;
+    --border: #333333;
 }
-.theme-black header, .theme-dark header {
-  background: #111 !important;
-  border-bottom-color: #262626 !important;
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: 'Inter', 'Poppins', sans-serif;
+    margin: 0;
+    transition: background 0.3s ease;
 }
-.theme-dark header {
-  background: #0f1c44 !important;
+
+header {
+    background-color: var(--header-bg) !important;
+    color: var(--header-text) !important;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
-.theme-black .box, .theme-black .card, .theme-black .tile,
-.theme-black input, .theme-black select, .theme-black textarea {
-  background: #111 !important;
-  color: #fff !important;
-  border-color: #262626 !important;
+
+header h1 {
+    font-size: 20px;
+    margin: 0;
+    color: var(--header-text) !important;
 }
-.theme-black label, .theme-black h1, .theme-black h2,
-.theme-black h3, .theme-black p, .theme-black .logo,
-.theme-black .logo span, .theme-black .mu {
-  color: #fff !important;
+
+.theme-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
 }
-.theme-black .mu { color: #a3a3a3 !important; }
-.theme-black .btn.o, .theme-black .chip {
-  color: #fff !important;
+.theme-btn:hover {
+    background: var(--border);
 }
-.theme-black input::placeholder, .theme-black textarea::placeholder {
-  color: #737373 !important;
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.card {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-3px); }
+.card img { width: 100%; height: 200px; object-fit: cover; }
+.card-content { padding: 15px; }
+
+.btn {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
 }
