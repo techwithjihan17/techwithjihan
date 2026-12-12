@@ -24,7 +24,7 @@
     </div>
     <div class="two">
       <label>Accent Color<input name="accent_color" type="color" value="#2f5bff"></label>
-      <label>Background Color<input name="bg_color" type="color" value="#f6f8fd"></label>
+      <label>Background Color (light look)<input name="bg_color" type="color" value="#f6f8fd"></label>
     </div>
     <div class="two">
       <label>Card / Panel Color<input name="surface_color" type="color" value="#ffffff"></label>
@@ -44,6 +44,7 @@
 <div class="two"><label>Title<input name="title" required placeholder="iPhone 12 (64 GB)"></label><label>Category<select name="category"><option>Second-hand phones</option><option>Covers</option><option>Tempered glass</option><option>Cables &amp; chargers</option><option>Earbuds &amp; headphones</option><option>Other</option></select></label></div>
 <div class="two"><label>Brand<input name="brand" placeholder="Apple"></label><label>My price (₹) — set manually<input name="price" type="number" min="0" required></label></div>
 <div class="two"><label>Condition<input name="condition" placeholder="Superb, battery 88%"></label><label>Status<select name="status"><option value="available">Available</option><option value="sold">Sold</option><option value="hidden">Hidden</option></select></label></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="featured" style="width:auto">Show in Offers (top of the Buy page)</label>
 
 <div class="box" style="padding:14px">
   <b>Import from Link / Text / Screenshot (Price stays manual)</b>
@@ -82,10 +83,11 @@ function applyAdminPreview(d){
     $("adm-title").textContent=d.site_name+" · Admin";
     document.title=d.site_name+" – Admin";
   }
-  if(d.accent_color)document.documentElement.style.setProperty("--ac",d.accent_color);
-  if(d.bg_color)document.documentElement.style.setProperty("--bg",d.bg_color);
-  if(d.surface_color)document.documentElement.style.setProperty("--sf",d.surface_color);
-  if(d.text_color)document.documentElement.style.setProperty("--tx",d.text_color);
+  var hs=document.documentElement.style;
+  if(d.accent_color){var n=parseInt(d.accent_color.slice(1),16),l=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;hs.setProperty("--ac",d.accent_color);hs.setProperty("--acx",l>.6?"#000":"#fff")}
+  if(d.bg_color)hs.setProperty("--l-bg",d.bg_color);
+  if(d.surface_color)hs.setProperty("--l-sf",d.surface_color);
+  if(d.text_color)hs.setProperty("--l-tx",d.text_color);
 }
 
 function readFormSettings(){
@@ -230,16 +232,24 @@ $("imp-fetch").onclick=function(){
   });
 };
 
-function addShotFile(file){
-  if(!file)return;
-  var rd=new FileReader();
-  rd.onload=function(ev){
-    photos.push(ev.target.result);
-    th();
-    $("pf").elements.price.value="";
-    $("pm").textContent="Screenshot added. Fill title/specs & set Price manually.";
-  };
-  rd.readAsDataURL(file);
+var oldFetch=$("imp-fetch").onclick;
+$("imp-fetch").onclick=async function(){var u=($("imp-url").value||"").trim();if(!u){$("pm").textContent="Paste a link first.";return}$("pm").textContent="Importing... please wait up to 30 seconds.";var f=$("pf").elements;
+  try{var r=await sb.functions.invoke("import-link",{body:{link:u}});
+    if(!r.error&&r.data&&!r.data.error){var d=r.data;if(d.title&&!f.title.value)f.title.value=d.title.slice(0,120);
+      if(d.description){$("raw").value=d.description;f.specs.value=(f.specs.value?f.specs.value+"\n":"")+"About: "+d.description.replace(/\s+/g," ").slice(0,400)}
+      (d.photos||[]).forEach(function(x){photos.push(x)});th();f.price.value="";
+      $("pm").textContent="Imported "+(d.photos||[]).length+" photos. Click Auto-fill specs, check everything, then type your own price.";return}
+    if(r.data&&r.data.error){$("pm").textContent="Import failed: "+r.data.error+" Paste the text and upload photos instead.";return}
+  }catch(x){}
+  oldFetch.call(this)};
+async function addShotFile(file){
+  if(!file)return;$("pm").textContent="Uploading screenshot...";
+  var p="shots/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+".png";
+  var r=await sb.storage.from("photos").upload(p,file,{contentType:file.type||"image/png"});
+  if(r.error){$("pm").textContent=r.error.message;return}
+  photos.push(sb.storage.from("photos").getPublicUrl(p).data.publicUrl);th();
+  $("pf").elements.price.value="";
+  $("pm").textContent="Screenshot added. Fill title/specs & set Price manually.";
 }
 $("imp-shot").onchange=function(v){if(v.target.files&&v.target.files[0])addShotFile(v.target.files[0])};
 $("raw").addEventListener("paste",function(ev){
@@ -249,14 +259,14 @@ $("raw").addEventListener("paste",function(ev){
 
 function pspecs(t){var o={};t.split("\n").forEach(function(l){var i=l.indexOf(":");if(i>0)o[l.slice(0,i).trim()]=l.slice(i+1).trim()});return o}
 function clear(){$("pf").reset();photos=[];eid=null;th();$("ft").textContent="Add product"}$("cl").onclick=clear;
-$("pf").onsubmit=async function(v){v.preventDefault();var f=v.target,row={title:F(f,"title"),category:F(f,"category"),brand:F(f,"brand"),price:parseInt(F(f,"price"),10),condition:F(f,"condition"),status:F(f,"status"),specs:pspecs(F(f,"specs")),photos:photos};
+$("pf").onsubmit=async function(v){v.preventDefault();var f=v.target,row={title:F(f,"title"),category:F(f,"category"),brand:F(f,"brand"),price:parseInt(F(f,"price"),10),condition:F(f,"condition"),status:F(f,"status"),featured:f.elements.featured.checked,specs:pspecs(F(f,"specs")),photos:photos};
 var r=eid?await sb.from("products").update(row).eq("id",eid):await sb.from("products").insert(row);$("pm").textContent=r.error?r.error.message:"Saved.";if(!r.error){clear();load()}};
 async function load(){var r=await sb.from("products").select("*").order("created_at",{ascending:false});P=r.data||[];
 $("list").innerHTML=P.map(function(x){return '<div class="row"><div><b>'+e(x.title)+'</b><div class="mu">₹'+e(x.price)+' · '+e(x.status)+'</div></div><div><button class="btn o" data-a="e" data-id="'+x.id+'">Edit</button> <button class="btn o" data-a="s" data-id="'+x.id+'">Sold</button> <button class="btn r" data-a="d" data-id="'+x.id+'">Delete</button></div></div>'}).join("")||'<p class="mu">No products yet.</p>'}
 $("list").onclick=async function(v){var b=v.target;if(!b.dataset.a)return;var x=P.filter(function(p){return p.id==b.dataset.id})[0];
 if(b.dataset.a==="d"){if(confirm("Delete "+x.title+"?")){await sb.from("products").delete().eq("id",x.id);load()}}
 else if(b.dataset.a==="s"){await sb.from("products").update({status:"sold"}).eq("id",x.id);load()}
-else{var f=$("pf").elements;eid=x.id;f.title.value=x.title;f.category.value=x.category;f.brand.value=x.brand||"";f.price.value=x.price;f.condition.value=x.condition||"";f.status.value=x.status;f.specs.value=Object.keys(x.specs||{}).map(function(k){return k+": "+x.specs[k]}).join("\n");photos=(x.photos||[]).slice();th();$("ft").textContent="Edit product";scrollTo(0,0)}};
+else{var f=$("pf").elements;eid=x.id;f.title.value=x.title;f.category.value=x.category;f.brand.value=x.brand||"";f.price.value=x.price;f.condition.value=x.condition||"";f.status.value=x.status;f.featured.checked=!!x.featured;f.specs.value=Object.keys(x.specs||{}).map(function(k){return k+": "+x.specs[k]}).join("\n");photos=(x.photos||[]).slice();th();$("ft").textContent="Edit product";scrollTo(0,0)}};
 $("tf").onsubmit=async function(v){v.preventDefault();var r=await sb.rpc("add_editor",{p_email:F(v.target,"e"),p_role:F(v.target,"r")});$("tm").textContent=r.error?r.error.message:"Access given.";team()};
 async function team(){var r=await sb.from("admins").select("*");$("tl").innerHTML=(r.data||[]).map(function(a){return '<div class="row"><span>'+e(a.email)+' · '+e(a.role)+'</span>'+(a.user_id!==me.id?'<button class="btn r" data-u="'+a.user_id+'">Remove</button>':'<span class="mu">you</span>')+'</div>'}).join("")}
 $("tl").onclick=async function(v){if(v.target.dataset.u&&confirm("Remove access?")){await sb.from("admins").delete().eq("user_id",v.target.dataset.u);team()}};
