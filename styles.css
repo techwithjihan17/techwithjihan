@@ -877,3 +877,22 @@ body.pd-open { overflow: hidden; }
   .pdetail__body { padding: 22px 24px 40px; }
   .pdetail__name { font-size: 28px; }
 }
+
+.pdetail__opts[data-group="condition"] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.pdgrade {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-align: left;
+  width: 100%;
+}
+.pdgrade b { font-size: 14px; }
+.pdgrade__note { font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.pdgrade.is-on .pdgrade__note { color: #0b5d33; }

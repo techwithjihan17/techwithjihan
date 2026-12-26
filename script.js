@@ -323,7 +323,11 @@
       midnight: "#2b3242", blue: "#33548f", pink: "#f0c6cf"
     };
 
-    var GRADES = ["Premium", "Good", "Fair"];
+    var GRADES = [
+      { name: "Premium", note: "Top quality, fully checked" },
+      { name: "Good", note: "Decent condition, works well" },
+      { name: "Fair", note: "Low grade, works but shows wear" }
+    ];
     var DEFAULT_GRADE = "Premium";
 
     var bySlug = {};
@@ -424,10 +428,11 @@
       if (storages.length || colours.length) {
         out += '<div class="pdetail__group"><h2>Condition</h2><div class="pdetail__opts" data-group="condition">';
         GRADES.forEach(function (g) {
-          var on = g === DEFAULT_GRADE;
-          out += '<button type="button" class="pdopt' + (on ? " is-on" : "") +
-            '" data-value="' + esc(g) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-            esc(g) + "</button>";
+          var on = g.name === DEFAULT_GRADE;
+          out += '<button type="button" class="pdopt pdgrade' + (on ? " is-on" : "") +
+            '" data-value="' + esc(g.name) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+            "<b>" + esc(g.name) + "</b>" +
+            '<span class="pdgrade__note">' + esc(g.note) + "</span></button>";
         });
         out += "</div></div>";
       }
