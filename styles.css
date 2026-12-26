@@ -896,3 +896,15 @@ body.pd-open { overflow: hidden; }
 .pdgrade b { font-size: 14px; }
 .pdgrade__note { font-weight: 500; font-size: 12.5px; color: var(--muted); }
 .pdgrade.is-on .pdgrade__note { color: #0b5d33; }
+
+.pcard__gradeline {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted-2);
+}
+.pdetail__gradeline {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}

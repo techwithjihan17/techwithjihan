@@ -328,7 +328,7 @@
       { name: "Good", note: "Decent condition, works well" },
       { name: "Fair", note: "Low grade, works but shows wear" }
     ];
-    var DEFAULT_GRADE = "Premium";
+    var DEFAULT_GRADE = "Good";
 
     var bySlug = {};
     var lastList = "#mobile";
@@ -399,10 +399,13 @@
       out += '<div class="pdetail__body">';
       out += '<h1 class="pdetail__name">' + esc(name) + "</h1>";
       if (condEl) out += '<p class="pdetail__cond">' + esc(condEl.textContent.trim()) + "</p>";
-      if (price) out += '<div class="pdetail__price">' + rupees(price) + "</div>";
-      if (storages.length || colours.length) {
-        out += '<p class="pdetail__note">This is the listed price for the unit described. Storage, ' +
-          "colour or grade can change it - message us on WhatsApp to confirm the exact price.</p>";
+      if (price) {
+        out += '<div class="pdetail__price">' + rupees(price) + "</div>";
+        if (storages.length || colours.length) {
+          out += '<p class="pdetail__gradeline">Good condition price</p>';
+          out += '<p class="pdetail__note">Premium and Fair rates are confirmed on WhatsApp. ' +
+            "Storage or colour can also change the price.</p>";
+        }
       }
 
       if (storages.length) {
