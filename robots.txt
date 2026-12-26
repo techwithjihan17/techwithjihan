@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://techwithjihan17.github.io/techwithjihan/sitemap.xml
