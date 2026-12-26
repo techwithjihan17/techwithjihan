@@ -323,7 +323,7 @@
       midnight: "#2b3242", blue: "#33548f", pink: "#f0c6cf"
     };
 
-    var GRADES = ["Average", "Good", "Premium"];
+    var GRADES = ["Premium", "Good", "Fair"];
     var DEFAULT_GRADE = "Premium";
 
     var bySlug = {};
