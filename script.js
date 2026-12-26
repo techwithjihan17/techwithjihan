@@ -305,4 +305,219 @@
 
     setStep(1);
   })();
+
+  /* ---------------- product detail view ---------------- */
+  (function productDetail() {
+    var overlay = document.getElementById("pdetail");
+    var pane = document.getElementById("pdetail-body");
+    var backBtn = document.getElementById("pdetail-back");
+    if (!overlay || !pane) return;
+
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".pcard"));
+    if (!cards.length) return;
+
+    var DOTS = {
+      red: "#c8102e", "rose-gold": "#e3c0ad", gold: "#e6d3a3", silver: "#d7d9dd",
+      black: "#1c1c1e", "jet-black": "#0d0d0d", "space-grey": "#5b5f66", white: "#f4f4f4",
+      green: "#a9c9a4", yellow: "#f2e39b", purple: "#cbb6d6", starlight: "#efe4d8",
+      midnight: "#2b3242", blue: "#33548f", pink: "#f0c6cf"
+    };
+
+    var GRADES = ["Average", "Good", "Premium"];
+    var DEFAULT_GRADE = "Premium";
+
+    var bySlug = {};
+    var lastList = "#mobile";
+    var openSlug = "";
+
+    function slugify(s) {
+      return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+    function nice(code) {
+      return String(code).replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+    }
+    function rupees(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function listOf(value) {
+      return (value || "").split(" ").filter(function (s) { return s !== ""; });
+    }
+
+    cards.forEach(function (card) {
+      var nameEl = card.querySelector(".pcard__name");
+      if (!nameEl) return;
+      var name = nameEl.textContent.trim();
+      var slug = slugify(name);
+      if (!slug || bySlug[slug]) return;
+      bySlug[slug] = card;
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("role", "link");
+      card.setAttribute("aria-label", "Open details for " + name);
+      card.addEventListener("click", function (ev) {
+        if (ev.target.closest && ev.target.closest("a")) return;
+        location.hash = "p/" + slug;
+      });
+      card.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+          ev.preventDefault();
+          location.hash = "p/" + slug;
+        }
+      });
+    });
+
+    function waHref(name, storage, colour, condition) {
+      var bits = [name];
+      if (storage) bits.push(storage);
+      if (colour) bits.push(colour);
+      if (condition) bits.push(condition + " condition");
+      return waLink("Hi " + SHOP + ", I want the " + bits.join(" · ") +
+        ". Is it available, and what is the price?");
+    }
+
+    function build(card) {
+      var nameEl = card.querySelector(".pcard__name");
+      var name = nameEl ? nameEl.textContent.trim() : "";
+      var condEl = card.querySelector(".pcard__cond");
+      var img = card.querySelector(".pcard__media img");
+      var price = card.getAttribute("data-price") || "";
+      var storages = listOf(card.getAttribute("data-storage"));
+      var colours = listOf(card.getAttribute("data-colour"));
+
+      var out = "";
+      if (img) {
+        out += '<div class="pdetail__media"><img src="' + esc(img.getAttribute("src")) + '" alt="' +
+          esc(img.getAttribute("alt") || name) + '"' +
+          (img.getAttribute("width") ? ' width="' + esc(img.getAttribute("width")) + '"' : "") +
+          (img.getAttribute("height") ? ' height="' + esc(img.getAttribute("height")) + '"' : "") +
+          "></div>";
+      }
+      out += '<div class="pdetail__body">';
+      out += '<h1 class="pdetail__name">' + esc(name) + "</h1>";
+      if (condEl) out += '<p class="pdetail__cond">' + esc(condEl.textContent.trim()) + "</p>";
+      if (price) out += '<div class="pdetail__price">' + rupees(price) + "</div>";
+      if (storages.length || colours.length) {
+        out += '<p class="pdetail__note">This is the listed price for the unit described. Storage, ' +
+          "colour or grade can change it - message us on WhatsApp to confirm the exact price.</p>";
+      }
+
+      if (storages.length) {
+        out += '<div class="pdetail__group"><h2>Storage</h2><div class="pdetail__opts" data-group="storage">';
+        storages.forEach(function (s, i) {
+          out += '<button type="button" class="pdopt' + (i === 0 ? " is-on" : "") +
+            '" data-value="' + esc(s) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
+            esc(s) + " GB</button>";
+        });
+        out += "</div></div>";
+      }
+      if (colours.length) {
+        out += '<div class="pdetail__group"><h2>Colour</h2><div class="pdetail__opts" data-group="colour">';
+        colours.forEach(function (c, i) {
+          out += '<button type="button" class="pdopt' + (i === 0 ? " is-on" : "") +
+            '" data-value="' + esc(c) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
+            '<span class="pdopt__dot" style="--dot:' + esc(DOTS[c] || "#cccccc") + '"></span>' +
+            esc(nice(c)) + "</button>";
+        });
+        out += "</div></div>";
+      }
+
+      if (storages.length || colours.length) {
+        out += '<div class="pdetail__group"><h2>Condition</h2><div class="pdetail__opts" data-group="condition">';
+        GRADES.forEach(function (g) {
+          var on = g === DEFAULT_GRADE;
+          out += '<button type="button" class="pdopt' + (on ? " is-on" : "") +
+            '" data-value="' + esc(g) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+            esc(g) + "</button>";
+        });
+        out += "</div></div>";
+      }
+
+      out += '<a class="btn btn--wa pdetail__cta" id="pdetail-cta" href="#">Ask on WhatsApp</a>';
+      out += '<a class="pdetail__call" href="tel:+917439096206">Or call the shop: +91 74390 96206</a>';
+      out += '<p class="pdetail__hint">Stock changes daily. Message us to check this model.</p>';
+      out += "</div>";
+      return out;
+    }
+
+    function wire(card) {
+      var nameEl = card.querySelector(".pcard__name");
+      var name = nameEl ? nameEl.textContent.trim() : "";
+      var storages = listOf(card.getAttribute("data-storage"));
+      var colours = listOf(card.getAttribute("data-colour"));
+      var hasOptions = storages.length > 0 || colours.length > 0;
+      var state = {
+        storage: storages[0] || "",
+        colour: colours[0] || "",
+        condition: hasOptions ? DEFAULT_GRADE : ""
+      };
+      var cta = pane.querySelector("#pdetail-cta");
+
+      function refresh() {
+        if (!cta) return;
+        cta.setAttribute("href", waHref(
+          name,
+          state.storage ? state.storage + " GB" : "",
+          state.colour ? nice(state.colour) : "",
+          state.condition
+        ));
+      }
+
+      Array.prototype.forEach.call(pane.querySelectorAll(".pdopt"), function (btn) {
+        btn.addEventListener("click", function () {
+          var wrap = btn.parentNode;
+          var group = wrap.getAttribute("data-group");
+          if (group) state[group] = btn.getAttribute("data-value");
+          Array.prototype.forEach.call(wrap.querySelectorAll(".pdopt"), function (b) {
+            b.classList.toggle("is-on", b === btn);
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          refresh();
+        });
+      });
+      refresh();
+    }
+
+    function openDetail(slug) {
+      var card = bySlug[slug];
+      if (!card) return false;
+      pane.innerHTML = build(card);
+      overlay.hidden = false;
+      document.body.classList.add("pd-open");
+      var scroller = overlay.querySelector(".pdetail__scroll");
+      if (scroller) scroller.scrollTop = 0;
+      openSlug = slug;
+      wire(card);
+      return true;
+    }
+
+    function closeDetail() {
+      if (overlay.hidden) { openSlug = ""; return; }
+      overlay.hidden = true;
+      document.body.classList.remove("pd-open");
+      pane.innerHTML = "";
+      openSlug = "";
+    }
+
+    function goBack() {
+      location.hash = lastList.replace(/^#/, "");
+    }
+
+    function sync() {
+      var h = (location.hash || "").replace(/^#\/?/, "");
+      if (h.indexOf("p/") === 0) {
+        if (!openDetail(h.slice(2))) closeDetail();
+      } else {
+        lastList = "#" + (VIEWS.indexOf(h) > -1 ? h : "mobile");
+        closeDetail();
+      }
+    }
+
+    if (backBtn) backBtn.addEventListener("click", goBack);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && openSlug) goBack();
+    });
+    window.addEventListener("hashchange", sync);
+    sync();
+  })();
+
 })();
