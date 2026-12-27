@@ -1,0 +1,11 @@
+{
+  "note": "Condition prices in rupees. A grade left as null shows the listed price and asks on WhatsApp.",
+  "updated": "2026-12-27",
+  "phones": {
+    "iphone-7": { "premium": null, "good": 8499, "fair": null },
+    "iphone-8-plus": { "premium": null, "good": 14499, "fair": null },
+    "iphone-11": { "premium": null, "good": 19999, "fair": null },
+    "iphone-13": { "premium": null, "good": 34999, "fair": null },
+    "iphone-15": { "premium": null, "good": 48999, "fair": null }
+  }
+}
