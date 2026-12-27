@@ -902,6 +902,35 @@ body.pd-open { overflow: hidden; }
   font-size: 12.5px;
   color: var(--muted-2);
 }
+.pdetail__spec { color: var(--text); font-size: 15px; margin-bottom: 4px; }
+.pdetail__soldout {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fdeceb;
+  color: #b42318;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.pdetail__details {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.pdetail__details li { margin-bottom: 6px; }
+.pdetail__details li::marker { color: var(--green-deep); }
+.pdetail__media--empty {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  background: linear-gradient(140deg, #f7f9fc 0%, #e9eff6 100%);
+}
+.pdetail__nophoto { color: #8697b0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .pdetail__gradeline {
   margin-top: 5px;
   font-size: 13px;
