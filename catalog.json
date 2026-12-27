@@ -66,10 +66,17 @@
       "condition": "Like new · shop warranty",
       "storages": [
         {
+          "size": "64",
+          "prices": {
+            "good": 16599,
+            "premium": 17999
+          }
+        },
+        {
           "size": "128",
           "prices": {
-            "good": 19999,
-            "premium": null
+            "good": 18499,
+            "premium": 20599
           }
         }
       ],
