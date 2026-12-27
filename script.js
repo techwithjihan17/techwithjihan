@@ -313,7 +313,7 @@
   })();
 
   /* ---------------- catalog: phones, photos and condition prices ---------------- */
-  var CATALOG = { phones: [] };
+  var CATALOG = { phones: [], accessories: [] };
 
   var DOTS = {
     red: "#c8102e", "rose-gold": "#e3c0ad", gold: "#e6d3a3", silver: "#d7d9dd",
@@ -347,6 +347,30 @@
     }
     return null;
   }
+  /* ---------- accessories (same catalog file as the phones) ---------- */
+  var SHIELD_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.4 3.2 8.2 7.5 9 4.3-.8 7.5-4.6 7.5-9V6L12 3Z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>';
+
+  function accessoryBySlug(slug) {
+    var list = CATALOG.accessories || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].slug === slug) return list[i];
+    }
+    return null;
+  }
+  function categoryLabel(cat) {
+    if (cat === "glass") return "Tempered glass";
+    if (cat === "earbuds") return "Earbuds";
+    return nice(cat || "");
+  }
+  function accWaHref(item) {
+    if (item.soldOut) {
+      return waLink("Hi " + SHOP + ", the " + item.name +
+        " shows sold out. Do you have something similar?");
+    }
+    return waLink("Hi " + SHOP + ", I want the " + item.name +
+      (item.price ? " at " + rupees(item.price) : "") + ". Is it available?");
+  }
+
   function storageList(phone) {
     return (phone && phone.storages ? phone.storages : []).map(function (s) {
       return typeof s === "string" ? { size: s, prices: {} } : s;
@@ -419,14 +443,58 @@
     if (GRID_REFRESH["grid-mobile"]) GRID_REFRESH["grid-mobile"]();
   }
 
+  /* ---------- render the accessory shelf from the same catalog ---------- */
+  function accCardHtml(item) {
+    var details = (item.details || []).join("|");
+    var tag = item.soldOut ? '<span class="tag">Sold out</span>' : "";
+    var media;
+    if (item.image) {
+      media = '<div class="pcard__media"><img src="' + esc(item.image) + '"' +
+        (item.imageWidth ? ' width="' + esc(item.imageWidth) + '"' : "") +
+        (item.imageHeight ? ' height="' + esc(item.imageHeight) + '"' : "") +
+        ' alt="' + esc(item.name) + ' at Tech With Jihan" loading="lazy" decoding="async">' +
+        tag + "</div>";
+    } else {
+      media = '<div class="pcard__media pcard__media--empty"' +
+        (tag ? "" : ' aria-hidden="true"') + ">" + SHIELD_SVG +
+        "<span>" + esc(categoryLabel(item.category)) + "</span>" + tag + "</div>";
+    }
+    var out = '<article class="pcard" data-price="' + (item.price || 0) +
+      '" data-storage="" data-colour="" data-cat="' + esc(item.category || "") +
+      '" data-slug="' + esc(item.slug) + '" data-intro="' + esc(item.intro || "") +
+      '" data-details="' + esc(details) + '">';
+    out += media;
+    out += '<div class="pcard__body">';
+    out += '<h3 class="pcard__name">' + esc(item.name) + "</h3>";
+    if (item.spec) out += '<p class="pcard__spec">' + esc(item.spec) + "</p>";
+    if (item.condition) out += '<p class="pcard__cond">' + esc(item.condition) + "</p>";
+    if (item.price) out += '<div class="pcard__price">' + rupees(item.price) + "</div>";
+    out += '<a class="btn btn--wa" href="' + esc(accWaHref(item)) + '" aria-label="' +
+      (item.soldOut ? "Ask for something similar to " : "Ask on WhatsApp for ") +
+      esc(item.name) + '"><span>' + (item.soldOut ? "Ask for similar" : "Ask on WhatsApp") +
+      "</span></a>";
+    out += "</div></article>";
+    return out;
+  }
+
+  function renderAccessories() {
+    var grid = document.getElementById("grid-acc");
+    if (!grid) return;
+    var html = "";
+    (CATALOG.accessories || []).forEach(function (item) { html += accCardHtml(item); });
+    grid.innerHTML = html;
+    if (GRID_REFRESH["grid-acc"]) GRID_REFRESH["grid-acc"]();
+  }
+
   function loadCatalog() {
     if (typeof fetch !== "function") return;
     fetch("catalog.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.phones || !data.phones.length) return;
-        CATALOG = data;
+        if (!data) return;
+        CATALOG = { phones: data.phones || [], accessories: data.accessories || [] };
         renderPhones();
+        renderAccessories();
         document.dispatchEvent(new CustomEvent("catalog:ready"));
       })
       .catch(function () { /* keep the cards already in the page */ });
@@ -628,6 +696,29 @@
       var card = cardForSlug(slug);
       if (!phone && !card) return false;
       if (!phone) {
+        /* An accessory from catalog.json: its own spec, condition, price,
+           sold-out state and details, instead of the phone options. */
+        var acc = accessoryBySlug(slug);
+        if (acc) {
+          phone = {
+            standalone: true,
+            slug: acc.slug,
+            name: acc.name,
+            image: acc.image || "",
+            spec: acc.spec || "",
+            condition: acc.condition || "",
+            price: acc.price || null,
+            soldOut: !!acc.soldOut,
+            ctaHref: accWaHref(acc),
+            intro: acc.intro || "",
+            details: (acc.details || []).slice(),
+            storages: [],
+            colours: [],
+            prices: {}
+          };
+        }
+      }
+      if (!phone) {
         /* Not a phone in catalog.json - an accessory card, built straight from the
            card's own markup so its spec, condition, price and WhatsApp link carry over. */
         var waLink = card.querySelector("a.btn--wa");
@@ -684,9 +775,9 @@
       if (ev.key === "Escape" && openSlug) goBack();
     });
     window.addEventListener("hashchange", sync);
-    document.addEventListener("catalog:ready", function () {
-      if (openSlug) openDetail(openSlug);
-    });
+    /* The catalog also renders the accessory cards, so a deep link straight to an
+       accessory detail (#p/<slug>) only resolves once the catalog has arrived. */
+    document.addEventListener("catalog:ready", function () { sync(); });
     sync();
   })();
 
