@@ -1,7 +1,29 @@
 {
   "updated": "2026-12-27",
-  "note": "Prices in rupees. phones: one entry per storage, each with Good and Premium (null means ask on WhatsApp). accessories: one entry per item, price is a single number.",
+  "note": "Prices in rupees: one entry per storage, each with Good and Premium. null means ask on WhatsApp.",
   "phones": [
+    {
+      "slug": "galaxy-s26-ultra",
+      "name": "Samsung Galaxy S26 Ultra 5G",
+      "spec": "12 GB RAM · 256 GB",
+      "image": "assets/galaxy-s26-ultra.jpg",
+      "imageWidth": 891,
+      "imageHeight": 890,
+      "condition": "Brand new",
+      "mrp": 139999,
+      "storages": [
+        {
+          "size": "256",
+          "prices": {
+            "good": 88999,
+            "premium": 88999
+          }
+        }
+      ],
+      "colours": [
+        "black"
+      ]
+    },
     {
       "slug": "iphone-7",
       "name": "iPhone 7",
@@ -136,148 +158,6 @@
         "yellow",
         "pink"
       ]
-    }
-  ],
-  "accessories": [
-    {
-      "slug": "meetlucky-200cc-tempered-glass",
-      "name": "Meetlucky 200CC tempered glass",
-      "category": "glass",
-      "spec": "ESD anti-static · edge-to-edge",
-      "condition": "For iPhone and Android models",
-      "price": 129,
-      "mrp": null,
-      "soldOut": false,
-      "intro": "A tempered glass screen protector for everyday iPhone and Android phones.",
-      "details": [
-        "Tempered glass, edge-to-edge cover",
-        "ESD anti-static treatment",
-        "Fits iPhone and Android models - tell us your phone and we will match the right size"
-      ],
-      "image": "assets/meetlucky-200cc-tempered-glass-1798363562069.jpg",
-      "imageWidth": 1000,
-      "imageHeight": 1000
-    },
-    {
-      "slug": "nirmax-nm-er64-earphone",
-      "name": "NIRMAX NM-ER64 earphone",
-      "category": "earbuds",
-      "spec": "3.5 mm wired · with mic",
-      "condition": "Brand new",
-      "price": 149,
-      "soldOut": false,
-      "intro": "A wired in-ear earphone for phones, tablets and laptops that still have a round 3.5 mm headphone socket.",
-      "details": [
-        "3.5 mm jack, so it works with any standard headphone socket",
-        "Built-in microphone for calls",
-        "In-line remote button on the cable",
-        "Stereo sound with a soft in-ear fit",
-        "NIRMAX Rhythm series, in a retail box"
-      ],
-      "image": "assets/nirmax-er64.jpg",
-      "imageWidth": 620,
-      "imageHeight": 827
-    },
-    {
-      "slug": "nirmax-ecopro-c-type-earphone",
-      "name": "Nirmax Ecopro C-type earphone",
-      "category": "earbuds",
-      "spec": "USB-C wired · with mic",
-      "condition": "Brand new, sealed",
-      "price": 199,
-      "soldOut": false,
-      "intro": "A USB-C earphone for phones that no longer have a headphone socket.",
-      "details": [
-        "USB Type-C connector, plugs straight into the charging port",
-        "In-line HD mic with hands-free calling and volume controls",
-        "Tangle-free braided cable, built to take daily use",
-        "Metallic earbuds with an ergonomic in-ear fit and rich bass",
-        "Retail box with a hanging loop"
-      ],
-      "image": "assets/nirmax-ctype.jpg",
-      "imageWidth": 760,
-      "imageHeight": 760
-    },
-    {
-      "slug": "meibo-3d-curved-uv-glass",
-      "name": "MEIBO 3D curved UV glass",
-      "category": "glass",
-      "spec": "Full-glue · fingerprint works",
-      "condition": "For curved-display phones",
-      "price": 249,
-      "soldOut": false,
-      "intro": "A full-glue UV glass screen protector for phones with a curved display.",
-      "details": [
-        "UV glass with full glue coverage across the whole screen",
-        "Curved tempered glass, shaped for curved displays",
-        "Fingerprint unlocking keeps working through the glass",
-        "Kit includes the UV liquid glue and the UV lamp",
-        "The box lists several Reno, OnePlus and Realme models - ask us to check yours"
-      ],
-      "image": "assets/meibo-glass.jpg",
-      "imageWidth": 760,
-      "imageHeight": 760
-    },
-    {
-      "slug": "tws-earbuds-cmt1",
-      "name": "TWS earbuds (CMT1)",
-      "category": "earbuds",
-      "spec": "True wireless · up to 35.5 h with case",
-      "condition": "1 month carry-in warranty",
-      "price": 349,
-      "soldOut": true,
-      "intro": "True wireless earbuds with a charging case, so there is no cable between the phone and your ears.",
-      "details": [
-        "Up to 35.5 hours of total playback with the case",
-        "5.5 hours of playback from a 10-minute charge",
-        "True wireless, with a pocket-size charging case"
-      ],
-      "image": "assets/tws-cmt1.jpg",
-      "imageWidth": 700,
-      "imageHeight": 694
-    },
-    {
-      "slug": "nirmax-ecopro-wireless-earbuds",
-      "name": "Nirmax Ecopro wireless earbuds",
-      "category": "earbuds",
-      "spec": "Bluetooth 5.4 · 15 h with case",
-      "condition": "Brand new, sealed box",
-      "price": 549,
-      "soldOut": false,
-      "intro": "True wireless earbuds with a charging case, for calls and music through the day.",
-      "details": [
-        "Bluetooth V5.4",
-        "Up to 15 hours of music time with the case",
-        "Built-in mic with touch controls",
-        "Hi-Fi stereo sound",
-        "Lightweight, comfortable fit, with a white charging case"
-      ],
-      "image": "assets/nirmax-ecopro.jpg",
-      "imageWidth": 760,
-      "imageHeight": 760
-    },
-    {
-      "slug": "nirmax-nm-bc55-cable",
-      "name": "NIRMAX NM-BC55 80W cable",
-      "category": "cables",
-      "spec": "USB-A to Type-C · 80W · 1 m",
-      "condition": "Brand new, sealed box",
-      "price": 249,
-      "mrp": 299,
-      "soldOut": false,
-      "intro": "One 1-metre USB-A to Type-C cable that speaks the fast-charge standards the Android brands use, so a single cable covers the phones in the house instead of one per brand.",
-      "details": [
-        "80W max output, multi-protocol - the charger and the phone set the actual speed",
-        "Protocols printed on the box: SuperVOOC, SuperDART, WARP, VOOC, DASH, TURBO and QC 3.0",
-        "5A super quick charge, and the same cable carries data at high speed",
-        "1 metre (1000 mm), long enough to use the phone while it charges",
-        "10,000+ bend lifespan, tested against repeated bending, with an ergonomic groove on the plug",
-        "Fits Type-C devices - Android phones that charge over USB-C, and iPhone 15 and later",
-        "Box shows MRP ₹299; packed as one unit"
-      ],
-      "image": "assets/nirmax-nm-bc55.jpg",
-      "imageWidth": 760,
-      "imageHeight": 760
     }
   ]
 }
