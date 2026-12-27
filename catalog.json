@@ -323,7 +323,49 @@
   {
    "slug": "iphone-15",
    "name": "iPhone 15",
-   "image": "assets/iphone-15.jpg",
+   "images": [
+    {
+     "src": "assets/iphone-15-1.jpg",
+     "w": 739,
+     "h": 415
+    },
+    {
+     "src": "assets/iphone-15-2.jpg",
+     "w": 1000,
+     "h": 1000
+    },
+    {
+     "src": "assets/iphone-15-3.jpg",
+     "w": 640,
+     "h": 480
+    },
+    {
+     "src": "assets/iphone-15-4.jpg",
+     "w": 415,
+     "h": 739
+    },
+    {
+     "src": "assets/iphone-15-5.jpg",
+     "w": 2000,
+     "h": 1250
+    },
+    {
+     "src": "assets/iphone-15-6.jpg",
+     "w": 640,
+     "h": 480
+    },
+    {
+     "src": "assets/iphone-15-7.jpg",
+     "w": 1200,
+     "h": 675
+    },
+    {
+     "src": "assets/iphone-15-8.jpg",
+     "w": 1024,
+     "h": 576
+    }
+   ],
+   "image": "assets/iphone-15-1.jpg",
    "imageWidth": 739,
    "imageHeight": 415,
    "condition": "Mint · with warranty",
