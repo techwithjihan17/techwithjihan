@@ -84,32 +84,12 @@
       <input id="f-name" type="text" placeholder="iPhone 12">
       <label for="f-cond">Condition line (jaise: Superb · battery 88%)</label>
       <input id="f-cond" type="text" placeholder="Superb · battery 88% · all original parts">
-      <label for="f-spec">Storage line (jaise: 64 GB · 128 GB)</label>
-      <input id="f-spec" type="text" placeholder="64 GB · 128 GB">
-      <div class="row">
-        <div>
-          <label for="f-stor">Storage options</label>
-          <input id="f-stor" type="text" placeholder="64, 128">
-        </div>
-        <div>
-          <label for="f-col">Colour options</label>
-          <input id="f-col" type="text" placeholder="black, blue, red">
-        </div>
-      </div>
-      <div class="row">
-        <div>
-          <label for="f-premium">Premium ₹</label>
-          <input id="f-premium" type="number" inputmode="numeric" placeholder="khali chhodo to WhatsApp par">
-        </div>
-        <div>
-          <label for="f-good">Good ₹</label>
-          <input id="f-good" type="number" inputmode="numeric" placeholder="10500">
-        </div>
-        <div>
-          <label for="f-fair">Fair ₹</label>
-          <input id="f-fair" type="number" inputmode="numeric" placeholder="khali chhodo to WhatsApp par">
-        </div>
-      </div>
+      <label for="f-col">Colour options (comma se alag)</label>
+      <input id="f-col" type="text" placeholder="black, blue, red">
+      <label>Storage aur uske price</label>
+      <div id="stor-rows"></div>
+      <div style="margin-top:8px"><button class="btn-line btn-sm" id="add-stor" type="button">+ Storage jodo</button></div>
+      <p class="hint">Har storage ke teen price daalo. Jo grade khali chhodo, uska rate WhatsApp par jayega.</p>
       <label for="f-photo">Photo</label>
       <input id="f-photo" type="file" accept="image/*">
       <p class="hint">Photo phone se lo to bhi chalega. Badi photo apne aap chhoti ho jati hai.</p>
@@ -130,6 +110,7 @@
   var KEY = "twj_admin_token";
   var token = localStorage.getItem(KEY) || "";
   var catalog = null, catalogSha = null, editing = null;
+  var STOR_ROWS = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function api(path, opts) {
@@ -185,9 +166,12 @@
     catalog.phones.forEach(function (p, i) {
       var row = document.createElement("div");
       row.className = "list-item";
-      var good = p.prices && p.prices.good ? "₹" + Number(p.prices.good).toLocaleString("en-IN") : "—";
+      var sizes = (p.storages || []).map(function (s) { return typeof s === "string" ? s : s.size; });
+      var goods = (p.storages || []).map(function (s) { return s.prices ? s.prices.good : null; }).filter(function (v) { return v; });
+      var good = goods.length ? "Good ₹" + Math.min.apply(null, goods).toLocaleString("en-IN") : "price nahi";
+      good += sizes.length ? " · " + sizes.join("/") + " GB" : "";
       row.innerHTML = '<img src="' + (p.image || "") + '" alt="">' +
-        '<div class="nm">' + p.name + '<div class="pr">Good ' + good + '</div></div>';
+        '<div class="nm">' + p.name + '<div class="pr">' + good + '</div></div>';
       var edit = document.createElement("button");
       edit.className = "btn-line btn-sm"; edit.textContent = "Edit";
       edit.onclick = function () { openForm(i); };
@@ -199,18 +183,46 @@
     });
   }
 
+  function storRow(size, prices) {
+    prices = prices || {};
+    var row = document.createElement("div");
+    row.className = "stor-row";
+    row.style.cssText = "display:flex;gap:6px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap";
+    row.innerHTML =
+      '<div style="flex:0 0 84px"><label style="margin-top:0">GB</label>' +
+      '<input class="s-size" type="number" inputmode="numeric" value="' + (size || "") + '" placeholder="64"></div>' +
+      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Fair ₹</label>' +
+      '<input class="s-fair" type="number" inputmode="numeric" value="' + (prices.fair || "") + '"></div>' +
+      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Good ₹</label>' +
+      '<input class="s-good" type="number" inputmode="numeric" value="' + (prices.good || "") + '"></div>' +
+      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Premium ₹</label>' +
+      '<input class="s-prem" type="number" inputmode="numeric" value="' + (prices.premium || "") + '"></div>' +
+      '<button class="btn-danger btn-sm" type="button" style="height:44px">×</button>';
+    row.querySelector("button").onclick = function () {
+      row.remove();
+      STOR_ROWS = STOR_ROWS.filter(function (r) { return r !== row; });
+    };
+    STOR_ROWS.push(row);
+    $("stor-rows").appendChild(row);
+    return row;
+  }
+
   function openForm(index) {
     editing = index;
-    var p = index === null ? { name: "", condition: "", spec: "", storages: [], colours: [], prices: {} } : catalog.phones[index];
+    var p = index === null
+      ? { name: "", condition: "", storages: [], colours: [] }
+      : catalog.phones[index];
     $("form-title").textContent = index === null ? "Naya phone" : "Edit: " + p.name;
     $("f-name").value = p.name || "";
     $("f-cond").value = p.condition || "";
-    $("f-spec").value = p.spec || "";
-    $("f-stor").value = (p.storages || []).join(", ");
     $("f-col").value = (p.colours || []).join(", ");
-    $("f-premium").value = p.prices && p.prices.premium ? p.prices.premium : "";
-    $("f-good").value = p.prices && p.prices.good ? p.prices.good : "";
-    $("f-fair").value = p.prices && p.prices.fair ? p.prices.fair : "";
+    $("stor-rows").innerHTML = "";
+    STOR_ROWS = [];
+    var list = (p.storages || []).map(function (s) {
+      return typeof s === "string" ? { size: s, prices: {} } : s;
+    });
+    if (!list.length) list = [{ size: "", prices: {} }];
+    list.forEach(function (s) { storRow(s.size, s.prices || {}); });
     $("f-photo").value = "";
     $("form-msg").textContent = "";
     $("form-box").classList.remove("hide");
@@ -254,16 +266,24 @@
     var out = $("form-msg");
     var name = $("f-name").value.trim();
     if (!name) { msg(out, "Phone ka naam likho.", false); return; }
-    var storages = $("f-stor").value.split(",").map(function (s) { return s.trim().replace(/[^0-9]/g, ""); }).filter(Boolean);
+    var storages = [];
+    var anyPrice = false;
+    STOR_ROWS.forEach(function (row) {
+      var size = row.querySelector(".s-size").value.replace(/[^0-9]/g, "");
+      var prices = {
+        fair: numOrNull(row.querySelector(".s-fair").value),
+        good: numOrNull(row.querySelector(".s-good").value),
+        premium: numOrNull(row.querySelector(".s-prem").value)
+      };
+      if (!size) return;
+      if (prices.fair || prices.good || prices.premium) anyPrice = true;
+      storages.push({ size: size, prices: prices });
+    });
     var colours = $("f-col").value.split(",").map(function (s) {
       return s.trim().toLowerCase().replace(/\s+/g, "-");
     }).filter(Boolean);
-    var prices = {
-      premium: numOrNull($("f-premium").value),
-      good: numOrNull($("f-good").value),
-      fair: numOrNull($("f-fair").value)
-    };
-    if (!prices.good && !prices.premium && !prices.fair) { msg(out, "Kam se kam ek condition ka price daalo.", false); return; }
+    if (!storages.length) { msg(out, "Kam se kam ek storage aur uska price daalo.", false); return; }
+    if (!anyPrice) { msg(out, "Kisi storage ka price daalo.", false); return; }
     var slug = editing === null ? slugify(name) : catalog.phones[editing].slug;
     var existing = editing === null ? null : catalog.phones[editing];
     var file = $("f-photo").files[0];
@@ -294,11 +314,9 @@
         image: imagePath,
         imageWidth: dims.w || 0,
         imageHeight: dims.h || 0,
-        spec: $("f-spec").value.trim(),
         condition: $("f-cond").value.trim(),
         storages: storages,
-        colours: colours,
-        prices: prices
+        colours: colours
       };
       if (editing === null) catalog.phones.push(entry);
       else catalog.phones[editing] = entry;
@@ -351,6 +369,7 @@
   $("new").onclick = function () { openForm(null); };
   $("cancel").onclick = function () { $("form-box").classList.add("hide"); };
   $("save").onclick = save;
+  $("add-stor").onclick = function () { storRow("", {}); };
 
   if (token) {
     api("/repos/" + OWNER + "/" + REPO).then(function (repo) {
