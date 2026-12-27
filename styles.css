@@ -1075,7 +1075,8 @@ body.lightbox-open { overflow: hidden; }
 @media (min-width: 560px) {
   .head__install ~ .head__wa { margin-left: 14px; }
 }
-@media (max-width: 359px) {
+@media (max-width: 479px) {
+  /* keep the shop name readable on phones: icon-only install button */
   .head__install span { display: none; }
   .head__install { padding: 9px 10px; }
 }
