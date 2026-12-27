@@ -389,6 +389,29 @@
       ". Is it available, and what is the price?");
   }
 
+  /* ---------- product photos ----------
+     A listing can carry several photos. The first one is the card image; the rest
+     show on the detail page as a thumbnail strip under the main photo. */
+  function photoList(phone) {
+    var list = [];
+    var raw = phone && phone.images;
+    if (raw && raw.length) {
+      for (var i = 0; i < raw.length; i++) {
+        var it = raw[i];
+        if (!it) continue;
+        if (typeof it === "string") { if (it) list.push({ src: it }); }
+        else if (it.src) list.push(it);
+      }
+    }
+    if (!list.length && phone && phone.image) list.push({ src: phone.image });
+    return list;
+  }
+
+  function firstPhoto(phone) {
+    var list = photoList(phone);
+    return list.length ? list[0].src : "";
+  }
+
   /* ---------- render the phone grid from the catalog ---------- */
   function cardHtml(phone) {
     var slug = phone.slug;
@@ -524,29 +547,6 @@
         : "Stock changes daily. Message us to check this item.") + "</p>";
       out += "</div>";
       return out;
-    }
-
-    /* ---------- product photos ----------
-       Every listing can carry several photos. The first one is the card image; the
-       rest show on the detail page as a thumbnail strip under the main photo. */
-    function photoList(phone) {
-      var list = [];
-      var raw = phone.images;
-      if (raw && raw.length) {
-        for (var i = 0; i < raw.length; i++) {
-          var it = raw[i];
-          if (!it) continue;
-          if (typeof it === "string") { if (it) list.push({ src: it }); }
-          else if (it.src) list.push(it);
-        }
-      }
-      if (!list.length && phone.image) list.push({ src: phone.image });
-      return list;
-    }
-
-    function firstPhoto(phone) {
-      var list = photoList(phone);
-      return list.length ? list[0].src : "";
     }
 
     function galleryHtml(phone) {
@@ -812,7 +812,8 @@
     });
     window.addEventListener("hashchange", sync);
     document.addEventListener("catalog:ready", function () {
-      if (openSlug) openDetail(openSlug);
+      if (openSlug) { openDetail(openSlug); return; }
+      sync();   /* a shared #/p/... link opened before the catalog arrived */
     });
     sync();
   })();
