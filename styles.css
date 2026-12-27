@@ -902,6 +902,12 @@ body.pd-open { overflow: hidden; }
   font-size: 12.5px;
   color: var(--muted-2);
 }
+.pdetail__intro {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 8px 0 14px;
+}
 .pdetail__spec { color: var(--text); font-size: 15px; margin-bottom: 4px; }
 .pdetail__soldout {
   display: inline-block;
