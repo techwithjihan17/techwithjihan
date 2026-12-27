@@ -1,0 +1,130 @@
+{
+  "updated": "2026-12-27",
+  "note": "Prices in rupees per condition grade. null means ask on WhatsApp.",
+  "phones": [
+    {
+      "slug": "iphone-7",
+      "name": "iPhone 7",
+      "image": "assets/iphone-7.jpg",
+      "imageWidth": 760,
+      "imageHeight": 760,
+      "spec": "32 GB · 128 GB",
+      "condition": "Superb · battery 85% · all original parts",
+      "storages": [
+        "32",
+        "128"
+      ],
+      "colours": [
+        "red",
+        "rose-gold",
+        "gold",
+        "silver",
+        "black",
+        "jet-black"
+      ],
+      "prices": {
+        "premium": null,
+        "good": 8499,
+        "fair": null
+      }
+    },
+    {
+      "slug": "iphone-8-plus",
+      "name": "iPhone 8 Plus",
+      "image": "assets/iphone-8-plus.jpg",
+      "imageWidth": 760,
+      "imageHeight": 690,
+      "spec": "64 GB",
+      "condition": "Superb · battery 85% · all original parts",
+      "storages": [
+        "64"
+      ],
+      "colours": [
+        "silver",
+        "gold",
+        "space-grey",
+        "red"
+      ],
+      "prices": {
+        "premium": null,
+        "good": 14499,
+        "fair": null
+      }
+    },
+    {
+      "slug": "iphone-11",
+      "name": "iPhone 11",
+      "image": "assets/iphone-11.jpg",
+      "imageWidth": 760,
+      "imageHeight": 428,
+      "spec": "128 GB",
+      "condition": "Like new · shop warranty",
+      "storages": [
+        "128"
+      ],
+      "colours": [
+        "black",
+        "white",
+        "green",
+        "yellow",
+        "purple",
+        "red"
+      ],
+      "prices": {
+        "premium": null,
+        "good": 19999,
+        "fair": null
+      }
+    },
+    {
+      "slug": "iphone-13",
+      "name": "iPhone 13",
+      "image": "assets/iphone-13.jpg",
+      "imageWidth": 678,
+      "imageHeight": 452,
+      "spec": "128 GB · 256 GB · 512 GB",
+      "condition": "Like new · battery 85%+",
+      "storages": [
+        "128",
+        "256",
+        "512"
+      ],
+      "colours": [
+        "starlight",
+        "midnight",
+        "blue",
+        "pink",
+        "red"
+      ],
+      "prices": {
+        "premium": null,
+        "good": 34999,
+        "fair": null
+      }
+    },
+    {
+      "slug": "iphone-15",
+      "name": "iPhone 15",
+      "image": "assets/iphone-15.jpg",
+      "imageWidth": 739,
+      "imageHeight": 415,
+      "spec": "128 GB",
+      "condition": "Mint · with warranty",
+      "storages": [
+        "128"
+      ],
+      "colours": [
+        "black",
+        "blue",
+        "green",
+        "yellow",
+        "pink"
+      ],
+      "prices": {
+        "premium": null,
+        "good": 48999,
+        "fair": null
+      }
+    }
+  ]
+}
