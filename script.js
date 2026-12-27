@@ -306,6 +306,28 @@
     setStep(1);
   })();
 
+  /* ---------------- condition prices (prices.json) ---------------- */
+  var PRICES = { phones: {} };
+
+  function priceFor(slug, grade) {
+    var entry = PRICES && PRICES.phones ? PRICES.phones[slug] : null;
+    if (!entry) return null;
+    var v = entry[String(grade).toLowerCase()];
+    return typeof v === "number" && v > 0 ? v : null;
+  }
+
+  function loadPrices() {
+    if (typeof fetch !== "function") return;
+    fetch("prices.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.phones) return;
+        PRICES = data;
+        document.dispatchEvent(new CustomEvent("prices:ready"));
+      })
+      .catch(function () { /* keep the prices already in the page */ });
+  }
+
   /* ---------------- product detail view ---------------- */
   (function productDetail() {
     var overlay = document.getElementById("pdetail");
@@ -347,6 +369,19 @@
     function listOf(value) {
       return (value || "").split(" ").filter(function (s) { return s !== ""; });
     }
+
+    function applyCardPrices() {
+      cards.forEach(function (card) {
+        var nameEl = card.querySelector(".pcard__name");
+        if (!nameEl) return;
+        var good = priceFor(slugify(nameEl.textContent.trim()), "Good");
+        if (!good) return;
+        var priceEl = card.querySelector(".pcard__price");
+        if (priceEl) priceEl.textContent = rupees(good);
+        card.setAttribute("data-price", String(good));
+      });
+    }
+    document.addEventListener("prices:ready", applyCardPrices);
 
     cards.forEach(function (card) {
       var nameEl = card.querySelector(".pcard__name");
@@ -447,9 +482,13 @@
       return out;
     }
 
-    function wire(card) {
+    function wire(card, slug) {
       var nameEl = card.querySelector(".pcard__name");
       var name = nameEl ? nameEl.textContent.trim() : "";
+      var basePrice = card.getAttribute("data-price") || "";
+      var priceEl = pane.querySelector(".pdetail__price");
+      var gradeLine = pane.querySelector(".pdetail__gradeline");
+      var noteEl = pane.querySelector(".pdetail__note");
       var storages = listOf(card.getAttribute("data-storage"));
       var colours = listOf(card.getAttribute("data-colour"));
       var hasOptions = storages.length > 0 || colours.length > 0;
@@ -461,6 +500,22 @@
       var cta = pane.querySelector("#pdetail-cta");
 
       function refresh() {
+        if (priceEl) {
+          var gradePrice = state.condition ? priceFor(slug, state.condition) : null;
+          var shown = gradePrice || basePrice;
+          if (shown) priceEl.textContent = rupees(shown);
+          if (gradeLine) {
+            gradeLine.textContent = gradePrice
+              ? state.condition + " condition price"
+              : "Good condition price";
+          }
+          if (noteEl) {
+            noteEl.textContent = gradePrice
+              ? "Storage or colour can change the price - message us on WhatsApp to confirm."
+              : "Premium and Fair rates are confirmed on WhatsApp. " +
+                "Storage or colour can also change the price.";
+          }
+        }
         if (!cta) return;
         cta.setAttribute("href", waHref(
           name,
@@ -494,7 +549,7 @@
       var scroller = overlay.querySelector(".pdetail__scroll");
       if (scroller) scroller.scrollTop = 0;
       openSlug = slug;
-      wire(card);
+      wire(card, slug);
       return true;
     }
 
@@ -525,7 +580,11 @@
       if (ev.key === "Escape" && openSlug) goBack();
     });
     window.addEventListener("hashchange", sync);
+    document.addEventListener("prices:ready", function () {
+      if (openSlug) openDetail(openSlug);
+    });
     sync();
+    loadPrices();
   })();
 
 })();
