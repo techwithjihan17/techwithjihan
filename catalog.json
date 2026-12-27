@@ -198,7 +198,44 @@
   {
    "slug": "iphone-11",
    "name": "iPhone 11",
-   "image": "assets/iphone-11.jpg",
+   "images": [
+    {
+     "src": "assets/iphone-11-1.jpg",
+     "w": 760,
+     "h": 428
+    },
+    {
+     "src": "assets/iphone-11-2.jpg",
+     "w": 900,
+     "h": 900
+    },
+    {
+     "src": "assets/iphone-11-3.jpg",
+     "w": 800,
+     "h": 600
+    },
+    {
+     "src": "assets/iphone-11-4.jpg",
+     "w": 1024,
+     "h": 683
+    },
+    {
+     "src": "assets/iphone-11-5.jpg",
+     "w": 495,
+     "h": 619
+    },
+    {
+     "src": "assets/iphone-11-6.jpg",
+     "w": 726,
+     "h": 473
+    },
+    {
+     "src": "assets/iphone-11-7.jpg",
+     "w": 900,
+     "h": 1200
+    }
+   ],
+   "image": "assets/iphone-11-1.jpg",
    "imageWidth": 760,
    "imageHeight": 428,
    "condition": "Like new · shop warranty",
