@@ -363,6 +363,22 @@
     if (cat === "cables") return "Cables";
     return nice(cat || "");
   }
+  /* Discount is worked out from the MRP, never typed: whole percent, rounded down. */
+  function offPct(item) {
+    var price = Number(item && item.price), mrp = Number(item && item.mrp);
+    if (!price || !mrp || mrp <= price) return 0;
+    return Math.floor((mrp - price) * 100 / mrp);
+  }
+  function accPriceHtml(item) {
+    var out = rupees(item.price);
+    var off = offPct(item);
+    if (off) {
+      out += ' <s class="pcard__mrp">' + rupees(item.mrp) + '</s>' +
+        '<span class="pcard__off">' + off + '% off</span>';
+    }
+    return out;
+  }
+
   function accWaHref(item) {
     if (item.soldOut) {
       return waLink("Hi " + SHOP + ", the " + item.name +
@@ -469,7 +485,7 @@
     out += '<h3 class="pcard__name">' + esc(item.name) + "</h3>";
     if (item.spec) out += '<p class="pcard__spec">' + esc(item.spec) + "</p>";
     if (item.condition) out += '<p class="pcard__cond">' + esc(item.condition) + "</p>";
-    if (item.price) out += '<div class="pcard__price">' + rupees(item.price) + "</div>";
+    if (item.price) out += '<div class="pcard__price">' + accPriceHtml(item) + "</div>";
     out += '<a class="btn btn--wa" href="' + esc(accWaHref(item)) + '" aria-label="' +
       (item.soldOut ? "Ask for something similar to " : "Ask on WhatsApp for ") +
       esc(item.name) + '"><span>' + (item.soldOut ? "Ask for similar" : "Ask on WhatsApp") +
@@ -561,8 +577,11 @@
       if (item.soldOut) out += '<p class="pdetail__soldout">Sold out</p>';
       if (item.intro) out += '<p class="pdetail__intro">' + esc(item.intro) + "</p>";
       if (item.price) {
-        out += '<div class="pdetail__price">' + rupees(item.price) + "</div>";
-        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
+        var off = offPct(item);
+        out += '<div class="pdetail__price">' + rupees(item.price) +
+          (off ? ' <s class="pdetail__mrp">' + rupees(item.mrp) + "</s>" : "") + "</div>";
+        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") +
+          (off ? " · " + off + "% off" : "") + "</p>";
       }
       if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
       if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
@@ -709,6 +728,7 @@
             spec: acc.spec || "",
             condition: acc.condition || "",
             price: acc.price || null,
+            mrp: acc.mrp || null,
             soldOut: !!acc.soldOut,
             ctaHref: accWaHref(acc),
             intro: acc.intro || "",
