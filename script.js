@@ -820,3 +820,62 @@
 
   loadCatalog();
 })();
+
+/* ---------------- installable app (manifest + service worker) ---------------- */
+(function () {
+  "use strict";
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {
+        /* the shop works fine without it */
+      });
+    });
+  }
+
+  var btn = document.getElementById("install-app");
+  var tip = document.getElementById("install-tip");
+  var tipClose = document.getElementById("install-tip-close");
+  if (!btn) return;
+
+  function installed() {
+    var standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+    return standalone || window.navigator.standalone === true;
+  }
+  if (installed()) return;   /* already on the home screen */
+
+  var deferred = null;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  window.addEventListener("beforeinstallprompt", function (ev) {
+    ev.preventDefault();
+    deferred = ev;
+    btn.hidden = false;
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferred = null;
+    btn.hidden = true;
+    if (tip) tip.hidden = true;
+  });
+
+  /* iOS never fires the prompt event, so the button leads to the Share hint */
+  if (isIOS) btn.hidden = false;
+
+  btn.addEventListener("click", function () {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.then(function (choice) {
+        if (choice && choice.outcome === "accepted") btn.hidden = true;
+        deferred = null;
+      });
+      return;
+    }
+    if (tip) tip.hidden = false;
+  });
+
+  if (tipClose) {
+    tipClose.addEventListener("click", function () { tip.hidden = true; });
+  }
+})();
