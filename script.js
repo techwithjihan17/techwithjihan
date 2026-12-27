@@ -479,7 +479,42 @@
       if (card && !card.hasAttribute("tabindex")) card.setAttribute("tabindex", "0");
     });
 
+    /* Detail page for a non-catalog item (accessories): photo, name, spec,
+       condition, price and the item's own WhatsApp link. No storage/colour/grade. */
+    function buildItem(item) {
+      var out = '<div class="pdetail__media' + (item.image ? "" : " pdetail__media--empty") + '">';
+      out += item.image
+        ? '<img src="' + esc(item.image) + '" alt="' + esc(item.name) + ' at Tech With Jihan">'
+        : '<span class="pdetail__nophoto">Photo coming soon</span>';
+      out += "</div>";
+      out += '<div class="pdetail__body">';
+      out += '<h1 class="pdetail__name">' + esc(item.name) + "</h1>";
+      if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
+      if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
+      if (item.soldOut) out += '<p class="pdetail__soldout">Sold out</p>';
+      if (item.price) {
+        out += '<div class="pdetail__price">' + rupees(item.price) + "</div>";
+        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
+      }
+      if (item.details && item.details.length) {
+        out += '<div class="pdetail__group"><h2>Details</h2><ul class="pdetail__details">';
+        item.details.forEach(function (line) {
+          out += "<li>" + esc(line) + "</li>";
+        });
+        out += "</ul></div>";
+      }
+      out += '<a class="btn btn--wa pdetail__cta" id="pdetail-cta" href="' + esc(item.ctaHref || "#") + '">' +
+        (item.soldOut ? "Ask for something similar" : "Ask on WhatsApp") + "</a>";
+      out += '<a class="pdetail__call" href="tel:+917439096206">Or call the shop: +91 74390 96206</a>';
+      out += '<p class="pdetail__hint">' + (item.soldOut
+        ? "This one is gone. Message us - we usually have something close."
+        : "Stock changes daily. Message us to check this item.") + "</p>";
+      out += "</div>";
+      return out;
+    }
+
     function build(phone) {
+      if (phone.standalone) return buildItem(phone);
       var storages = storageList(phone);
       var colours = phone.colours || [];
       var good = lowestGood(phone);
@@ -531,6 +566,8 @@
     }
 
     function wire(phone) {
+      /* Accessories keep the WhatsApp link written on their own card. */
+      if (phone.standalone) return;
       var storages = storageList(phone);
       var colours = phone.colours || [];
       var hasOptions = storages.length > 0 || colours.length > 0;
@@ -590,14 +627,24 @@
       var card = cardForSlug(slug);
       if (!phone && !card) return false;
       if (!phone) {
+        /* Not a phone in catalog.json - an accessory card, built straight from the
+           card's own markup so its spec, condition, price and WhatsApp link carry over. */
+        var waLink = card.querySelector("a.btn--wa");
+        var tagEl = card.querySelector(".tag");
         phone = {
+          standalone: true,
           slug: slug,
           name: (card.querySelector(".pcard__name") || {}).textContent || slug,
           image: (card.querySelector(".pcard__media img") || {}).src || "",
+          spec: (card.querySelector(".pcard__spec") || {}).textContent || "",
           condition: (card.querySelector(".pcard__cond") || {}).textContent || "",
-          storages: listOf(card.getAttribute("data-storage")),
-          colours: listOf(card.getAttribute("data-colour")),
-          prices: { good: Number(card.getAttribute("data-price")) || null }
+          price: Number(card.getAttribute("data-price")) || null,
+          soldOut: !!(tagEl && /sold\s*out/i.test(tagEl.textContent || "")),
+          ctaHref: waLink ? waLink.getAttribute("href") : "",
+          details: (card.getAttribute("data-details") || "").split("|").filter(function (t) { return t !== ""; }),
+          storages: [],
+          colours: [],
+          prices: {}
         };
       }
       pane.innerHTML = build(phone);
