@@ -254,6 +254,28 @@
       "image": "assets/nirmax-ecopro.jpg",
       "imageWidth": 760,
       "imageHeight": 760
+    },
+    {
+      "slug": "nirmax-nm-bc55-cable",
+      "name": "NIRMAX NM-BC55 80W cable",
+      "category": "cables",
+      "spec": "USB-A to Type-C · 80W · 1 m",
+      "condition": "Brand new, sealed box",
+      "price": 249,
+      "soldOut": false,
+      "intro": "One 1-metre USB-A to Type-C cable that speaks the fast-charge standards the Android brands use, so a single cable covers the phones in the house instead of one per brand.",
+      "details": [
+        "80W max output, multi-protocol - the charger and the phone set the actual speed",
+        "Protocols printed on the box: SuperVOOC, SuperDART, WARP, VOOC, DASH, TURBO and QC 3.0",
+        "5A super quick charge, and the same cable carries data at high speed",
+        "1 metre (1000 mm), long enough to use the phone while it charges",
+        "10,000+ bend lifespan, tested against repeated bending, with an ergonomic groove on the plug",
+        "Fits Type-C devices - Android phones that charge over USB-C, and iPhone 15 and later",
+        "Box shows MRP ₹299; packed as one unit"
+      ],
+      "image": "assets/nirmax-nm-bc55.jpg",
+      "imageWidth": 760,
+      "imageHeight": 760
     }
   ]
 }
