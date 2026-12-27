@@ -36,6 +36,13 @@
   .hint { font-size:12.5px; color:var(--muted); margin-top:4px; }
   .steps { font-size:13.5px; line-height:1.55; }
   .steps li { margin-bottom:6px; }
+  .photo-rows { display:flex; flex-direction:column; gap:8px; }
+  .photo-item { display:flex; align-items:center; gap:10px; padding:8px; border:1.5px solid var(--line); border-radius:10px; background:#fff; }
+  .photo-item img { width:64px; height:64px; object-fit:contain; border-radius:8px; background:#f7f8fa; flex:0 0 auto; }
+  .photo-side { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+  .photo-tag { font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .photo-btns { display:flex; gap:6px; flex-wrap:wrap; }
+  .photo-btns button[disabled] { opacity:.4; cursor:default; }
 </style>
 </head>
 <body>
@@ -95,9 +102,10 @@
       <div id="stor-rows"></div>
       <div style="margin-top:8px"><button class="btn-line btn-sm" id="add-stor" type="button">+ Storage jodo</button></div>
       <p class="hint">Har storage ke do price daalo: Good aur Premium. Jo khali chhodo, uska rate WhatsApp par jayega.</p>
-      <label for="f-photo">Photo</label>
-      <input id="f-photo" type="file" accept="image/*">
-      <p class="hint">Photo phone se lo to bhi chalega. Badi photo apne aap chhoti ho jati hai.</p>
+      <label>Photos</label>
+      <div id="photo-rows" class="photo-rows"></div>
+      <input id="f-photo" type="file" accept="image/*" multiple>
+      <p class="hint">Phone se ek saath kai photo chun sakte ho. Pehli photo card par dikhti hai, baaki detail page me neeche patti me. Photo apne aap chhoti ho jati hai.</p>
       <div style="margin-top:14px;display:flex;gap:10px">
         <button class="btn-primary" id="save">Save</button>
         <button class="btn-line" id="cancel">Cancel</button>
@@ -116,6 +124,7 @@
   var token = localStorage.getItem(KEY) || "";
   var catalog = null, catalogSha = null, editing = null;
   var STOR_ROWS = [];
+  var FORM_PHOTOS = [];   /* [{src,w,h}] for a photo already on the site, {file} for a new one */
   var $ = function (id) { return document.getElementById(id); };
 
   function api(path, opts) {
@@ -188,7 +197,8 @@
       var goods = (p.storages || []).map(function (s) { return s.prices ? s.prices.good : null; }).filter(function (v) { return v; });
       var good = goods.length ? "Good ₹" + Math.min.apply(null, goods).toLocaleString("en-IN") : "price nahi";
       good += sizes.length ? " · " + sizes.join("/") + " GB" : "";
-      row.innerHTML = '<img src="' + (p.image || "") + '" alt="">' +
+      var cover = photoListOf(p)[0];
+      row.innerHTML = '<img src="' + (cover ? cover.src : "") + '" alt="">' +
         '<div class="nm">' + p.name + '<div class="pr">' + good + '</div></div>';
       var edit = document.createElement("button");
       edit.className = "btn-line btn-sm"; edit.textContent = "Edit";
@@ -240,6 +250,8 @@
     if (!list.length) list = [{ size: "", prices: {} }];
     list.forEach(function (s) { storRow(s.size, s.prices || {}); });
     $("f-photo").value = "";
+    FORM_PHOTOS = photoListOf(p);
+    renderPhotos();
     $("form-msg").textContent = "";
     $("form-box").classList.remove("hide");
     $("f-name").focus();
@@ -251,6 +263,88 @@
   }
   function slugify(s) {
     return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  /* ---------- photos ----------
+     A phone can carry several photos. The first one is the card image; all of them
+     show on the detail page as a thumbnail strip. */
+  function photoListOf(p) {
+    var out = [], raw = p && p.images, i;
+    if (raw && raw.length) {
+      for (i = 0; i < raw.length; i++) {
+        var it = raw[i];
+        if (!it) continue;
+        if (typeof it === "string") { if (it) out.push({ src: it, w: 0, h: 0 }); }
+        else if (it.src) out.push({ src: it.src, w: it.w || 0, h: it.h || 0 });
+      }
+    }
+    if (!out.length && p && p.image) out.push({ src: p.image, w: p.imageWidth || 0, h: p.imageHeight || 0 });
+    return out;
+  }
+
+  function photoSrc(item) {
+    return item.src || (item.preview || "");
+  }
+
+  function renderPhotos() {
+    var box = $("photo-rows");
+    if (!box) return;
+    box.innerHTML = "";
+    if (!FORM_PHOTOS.length) {
+      box.innerHTML = '<p class="sub" style="margin:0 0 8px">Abhi koi photo nahi hai. Neeche se chuno.</p>';
+      return;
+    }
+    FORM_PHOTOS.forEach(function (item, i) {
+      var row = document.createElement("div");
+      row.className = "photo-item";
+      var img = document.createElement("img");
+      img.src = photoSrc(item);
+      img.alt = "";
+      row.appendChild(img);
+      var side = document.createElement("div");
+      side.className = "photo-side";
+      var tag = document.createElement("span");
+      tag.className = "photo-tag";
+      tag.textContent = i === 0 ? "Card photo" : "Photo " + (i + 1);
+      side.appendChild(tag);
+      var btns = document.createElement("div");
+      btns.className = "photo-btns";
+      var up = document.createElement("button");
+      up.type = "button"; up.className = "btn-line btn-sm"; up.textContent = "\u2191";
+      up.title = "Upar le jao"; up.disabled = i === 0;
+      up.onclick = function () { movePhoto(i, -1); };
+      var down = document.createElement("button");
+      down.type = "button"; down.className = "btn-line btn-sm"; down.textContent = "\u2193";
+      down.title = "Neeche le jao"; down.disabled = i === FORM_PHOTOS.length - 1;
+      down.onclick = function () { movePhoto(i, 1); };
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn-danger btn-sm"; del.textContent = "Hatao";
+      del.onclick = function () { FORM_PHOTOS.splice(i, 1); renderPhotos(); };
+      btns.appendChild(up); btns.appendChild(down); btns.appendChild(del);
+      side.appendChild(btns);
+      row.appendChild(side);
+      box.appendChild(row);
+    });
+  }
+
+  function movePhoto(i, by) {
+    var j = i + by;
+    if (j < 0 || j >= FORM_PHOTOS.length) return;
+    var tmp = FORM_PHOTOS[i];
+    FORM_PHOTOS[i] = FORM_PHOTOS[j];
+    FORM_PHOTOS[j] = tmp;
+    renderPhotos();
+  }
+
+  function addPhotos(files) {
+    var added = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      if (!f || !/^image\//.test(f.type)) continue;
+      FORM_PHOTOS.push({ file: f, preview: URL.createObjectURL(f) });
+      added++;
+    }
+    if (added) renderPhotos();
   }
 
   function shrink(file) {
@@ -301,34 +395,41 @@
     if (!anyPrice) { msg(out, "Kisi storage ka price daalo.", false); return; }
     var slug = editing === null ? slugify(name) : catalog.phones[editing].slug;
     var existing = editing === null ? null : catalog.phones[editing];
-    var file = $("f-photo").files[0];
+    if (!FORM_PHOTOS.length) { msg(out, "Kam se kam ek photo rakho.", false); return; }
 
     msg(out, "Save ho raha hai…", true);
     var chain = Promise.resolve();
-    var imagePath = existing ? existing.image : "";
-    var dims = { w: existing ? existing.imageWidth : 0, h: existing ? existing.imageHeight : 0 };
+    var images = [];
 
-    if (file) {
-      chain = chain.then(function () { return shrink(file); }).then(function (res) {
-        return blobB64(res.blob).then(function (data) {
-          var path = "assets/" + slug + "-" + Date.now() + ".jpg";
-          return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
-            method: "PUT",
-            body: JSON.stringify({ message: "Admin: photo for " + name, content: data, branch: BRANCH })
-          }).then(function () {
-            imagePath = path; dims = { w: res.width, h: res.height };
+    FORM_PHOTOS.forEach(function (item) {
+      chain = chain.then(function () {
+        if (item.src) {
+          images.push({ src: item.src, w: item.w || 0, h: item.h || 0 });
+          return null;
+        }
+        return shrink(item.file).then(function (res) {
+          return blobB64(res.blob).then(function (data) {
+            var path = "assets/" + slug + "-" + Date.now() + "-" + (images.length + 1) + ".jpg";
+            return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
+              method: "PUT",
+              body: JSON.stringify({ message: "Admin: photo for " + name, content: data, branch: BRANCH })
+            }).then(function () {
+              images.push({ src: path, w: res.width, h: res.height });
+            });
           });
         });
       });
-    }
+    });
 
     chain.then(function () {
+      var cover = images.length ? images[0] : null;
       var entry = {
         slug: slug,
         name: name,
-        image: imagePath,
-        imageWidth: dims.w || 0,
-        imageHeight: dims.h || 0,
+        images: images,
+        image: cover ? cover.src : "",
+        imageWidth: cover ? cover.w : 0,
+        imageHeight: cover ? cover.h : 0,
         condition: $("f-cond").value.trim(),
         storages: storages,
         colours: colours
@@ -391,6 +492,11 @@
       msg(out, hint, false);
     });
   }
+
+  $("f-photo").addEventListener("change", function () {
+    addPhotos(this.files || []);
+    this.value = "";
+  });
 
   $("connect").onclick = connect;
   $("disconnect").onclick = function () {

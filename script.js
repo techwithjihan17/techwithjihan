@@ -400,7 +400,8 @@
     var out = '<article class="pcard" data-price="' + (from || 0) + '" data-storage="' +
       esc(storages.map(function (s) { return s.size; }).join(" ")) +
       '" data-colour="' + esc(colours.join(" ")) + '" data-cat="" data-slug="' + esc(slug) + '">';
-    out += '<div class="pcard__media"><img src="' + esc(phone.image) + '"' +
+    var cover = firstPhoto(phone);
+    out += '<div class="pcard__media"><img src="' + esc(cover) + '"' +
       (phone.imageWidth ? ' width="' + esc(phone.imageWidth) + '"' : "") +
       (phone.imageHeight ? ' height="' + esc(phone.imageHeight) + '"' : "") +
       ' alt="' + esc(phone.name) + ' second-hand phone at Tech With Jihan" loading="lazy" decoding="async"></div>';
@@ -525,13 +526,113 @@
       return out;
     }
 
+    /* ---------- product photos ----------
+       Every listing can carry several photos. The first one is the card image; the
+       rest show on the detail page as a thumbnail strip under the main photo. */
+    function photoList(phone) {
+      var list = [];
+      var raw = phone.images;
+      if (raw && raw.length) {
+        for (var i = 0; i < raw.length; i++) {
+          var it = raw[i];
+          if (!it) continue;
+          if (typeof it === "string") { if (it) list.push({ src: it }); }
+          else if (it.src) list.push(it);
+        }
+      }
+      if (!list.length && phone.image) list.push({ src: phone.image });
+      return list;
+    }
+
+    function firstPhoto(phone) {
+      var list = photoList(phone);
+      return list.length ? list[0].src : "";
+    }
+
+    function galleryHtml(phone) {
+      var photos = photoList(phone);
+      var alt = esc(phone.name) + " at Tech With Jihan";
+      if (!photos.length) {
+        return '<div class="pdetail__media pdetail__media--empty"><span class="pdetail__nophoto">Photo coming soon</span></div>';
+      }
+      if (photos.length === 1) {
+        return '<div class="pdetail__media"><img src="' + esc(photos[0].src) + '" alt="' + alt + '"></div>';
+      }
+      var out = '<div class="pdetail__gallery">';
+      out += '<div class="pdetail__media pdetail__media--frame">' +
+        '<button type="button" class="pdetail__zoom" id="pdetail-zoom" aria-label="Open larger photo">' +
+        '<img id="pdetail-photo" src="' + esc(photos[0].src) + '" alt="' + alt + '"></button>';
+      out += "</div>";
+      out += '<div class="pdetail__thumbs" role="tablist" aria-label="Product photos">';
+      for (var i = 0; i < photos.length; i++) {
+        out += '<button type="button" class="pthumb' + (i === 0 ? " is-on" : "") +
+          '" role="tab" aria-selected="' + (i === 0 ? "true" : "false") +
+          '" aria-label="Photo ' + (i + 1) + ' of ' + photos.length + '" data-src="' + esc(photos[i].src) + '">' +
+          '<img src="' + esc(photos[i].src) + '" alt="" decoding="async"></button>';
+      }
+      out += "</div></div>";
+      return out;
+    }
+
+    function lightboxOpen(src, alt) {
+      var box = document.getElementById("lightbox");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "lightbox";
+        box.className = "lightbox";
+        box.innerHTML = '<button type="button" class="lightbox__close" aria-label="Close larger photo">\u00d7</button>' +
+          '<img alt="">';
+        box.addEventListener("click", function (ev) {
+          if (ev.target === box || (ev.target.classList && ev.target.classList.contains("lightbox__close"))) {
+            lightboxClose();
+          }
+        });
+        document.body.appendChild(box);
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") lightboxClose();
+        });
+      }
+      var img = box.querySelector("img");
+      img.src = src;
+      img.alt = alt || "";
+      box.classList.add("is-open");
+      document.body.classList.add("lightbox-open");
+    }
+
+    function lightboxClose() {
+      var box = document.getElementById("lightbox");
+      if (!box) return;
+      box.classList.remove("is-open");
+      document.body.classList.remove("lightbox-open");
+    }
+
+    function wireGallery(root) {
+      if (!root) return;
+      var main = root.querySelector("#pdetail-photo");
+      var thumbs = root.querySelectorAll(".pthumb");
+      for (var i = 0; i < thumbs.length; i++) {
+        thumbs[i].addEventListener("click", function () {
+          if (!main) return;
+          main.src = this.getAttribute("data-src");
+          for (var j = 0; j < thumbs.length; j++) {
+            var on = thumbs[j] === this;
+            thumbs[j].classList.toggle("is-on", on);
+            thumbs[j].setAttribute("aria-selected", on ? "true" : "false");
+          }
+        });
+      }
+      var zoom = root.querySelector("#pdetail-zoom");
+      if (zoom && main) {
+        zoom.addEventListener("click", function () { lightboxOpen(main.src, main.alt); });
+      }
+    }
+
     function build(phone) {
       if (phone.standalone) return buildItem(phone);
       var storages = storageList(phone);
       var colours = phone.colours || [];
       var good = lowestGood(phone);
-      var out = '<div class="pdetail__media"><img src="' + esc(phone.image) + '" alt="' +
-        esc(phone.name) + ' second-hand phone at Tech With Jihan"></div>';
+      var out = galleryHtml(phone);
       out += '<div class="pdetail__body">';
       out += '<h1 class="pdetail__name">' + esc(phone.name) + "</h1>";
       if (good) {
@@ -681,6 +782,7 @@
       if (scroller) scroller.scrollTop = 0;
       openSlug = slug;
       wire(phone);
+      wireGallery(pane);
       return true;
     }
 

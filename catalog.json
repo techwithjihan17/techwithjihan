@@ -1,163 +1,200 @@
 {
-  "updated": "2026-12-27",
-  "note": "Prices in rupees: one entry per storage, each with Good and Premium. null means ask on WhatsApp.",
-  "phones": [
+ "updated": "2026-12-27",
+ "note": "Prices in rupees: one entry per storage, each with Good and Premium. null means ask on WhatsApp.",
+ "phones": [
+  {
+   "slug": "galaxy-s26-ultra",
+   "name": "Samsung Galaxy S26 Ultra 5G",
+   "spec": "12 GB RAM · 256 GB",
+   "images": [
     {
-      "slug": "galaxy-s26-ultra",
-      "name": "Samsung Galaxy S26 Ultra 5G",
-      "spec": "12 GB RAM · 256 GB",
-      "image": "assets/galaxy-s26-ultra.jpg",
-      "imageWidth": 891,
-      "imageHeight": 890,
-      "condition": "Brand new",
-      "mrp": 139999,
-      "storages": [
-        {
-          "size": "256",
-          "prices": {
-            "good": 88999,
-            "premium": 88999
-          }
-        }
-      ],
-      "colours": [
-        "black"
-      ]
+     "src": "assets/galaxy-s26-ultra-1.jpg",
+     "w": 679,
+     "h": 679
     },
     {
-      "slug": "iphone-7",
-      "name": "iPhone 7",
-      "image": "assets/iphone-7.jpg",
-      "imageWidth": 760,
-      "imageHeight": 760,
-      "condition": "Superb · all original parts",
-      "storages": [
-        {
-          "size": "32",
-          "prices": {
-            "good": 6999,
-            "premium": 7499
-          }
-        },
-        {
-          "size": "128",
-          "prices": {
-            "good": 7999,
-            "premium": 8499
-          }
-        }
-      ],
-      "colours": [
-        "red",
-        "rose-gold",
-        "gold",
-        "silver",
-        "black",
-        "jet-black"
-      ]
+     "src": "assets/galaxy-s26-ultra-2.jpg",
+     "w": 800,
+     "h": 467
     },
     {
-      "slug": "iphone-8-plus",
-      "name": "iPhone 8 Plus",
-      "image": "assets/iphone-8-plus.jpg",
-      "imageWidth": 760,
-      "imageHeight": 690,
-      "condition": "Superb · all original parts",
-      "storages": [
-        {
-          "size": "64",
-          "prices": {
-            "good": 8599,
-            "premium": 9599
-          }
-        }
-      ],
-      "colours": [
-        "silver",
-        "gold",
-        "space-grey",
-        "red"
-      ]
+     "src": "assets/galaxy-s26-ultra-3.jpg",
+     "w": 1024,
+     "h": 683
     },
     {
-      "slug": "iphone-11",
-      "name": "iPhone 11",
-      "image": "assets/iphone-11.jpg",
-      "imageWidth": 760,
-      "imageHeight": 428,
-      "condition": "Like new · shop warranty",
-      "storages": [
-        {
-          "size": "64",
-          "prices": {
-            "good": 16599,
-            "premium": 17999
-          }
-        },
-        {
-          "size": "128",
-          "prices": {
-            "good": 18499,
-            "premium": 20599
-          }
-        }
-      ],
-      "colours": [
-        "black",
-        "white",
-        "green",
-        "yellow",
-        "purple",
-        "red"
-      ]
+     "src": "assets/galaxy-s26-ultra-4.jpg",
+     "w": 680,
+     "h": 451
     },
     {
-      "slug": "iphone-13",
-      "name": "iPhone 13",
-      "image": "assets/iphone-13.jpg",
-      "imageWidth": 678,
-      "imageHeight": 452,
-      "condition": "Like new",
-      "storages": [
-        {
-          "size": "128",
-          "prices": {
-            "good": 25499,
-            "premium": 28499
-          }
-        }
-      ],
-      "colours": [
-        "starlight",
-        "midnight",
-        "blue",
-        "pink",
-        "red"
-      ]
+     "src": "assets/galaxy-s26-ultra-5.jpg",
+     "w": 678,
+     "h": 452
     },
     {
-      "slug": "iphone-15",
-      "name": "iPhone 15",
-      "image": "assets/iphone-15.jpg",
-      "imageWidth": 739,
-      "imageHeight": 415,
-      "condition": "Mint · with warranty",
-      "storages": [
-        {
-          "size": "128",
-          "prices": {
-            "good": 49499,
-            "premium": 53499
-          }
-        }
-      ],
-      "colours": [
-        "black",
-        "blue",
-        "green",
-        "yellow",
-        "pink"
-      ]
+     "src": "assets/galaxy-s26-ultra-6.jpg",
+     "w": 638,
+     "h": 480
+    },
+    {
+     "src": "assets/galaxy-s26-ultra-7.jpg",
+     "w": 1920,
+     "h": 1080
     }
-  ]
+   ],
+   "image": "assets/galaxy-s26-ultra-1.jpg",
+   "imageWidth": 679,
+   "imageHeight": 679,
+   "condition": "Brand new",
+   "mrp": 139999,
+   "storages": [
+    {
+     "size": "256",
+     "prices": {
+      "good": 88999,
+      "premium": 88999
+     }
+    }
+   ],
+   "colours": [
+    "black"
+   ]
+  },
+  {
+   "slug": "iphone-7",
+   "name": "iPhone 7",
+   "image": "assets/iphone-7.jpg",
+   "imageWidth": 760,
+   "imageHeight": 760,
+   "condition": "Superb · all original parts",
+   "storages": [
+    {
+     "size": "32",
+     "prices": {
+      "good": 6999,
+      "premium": 7499
+     }
+    },
+    {
+     "size": "128",
+     "prices": {
+      "good": 7999,
+      "premium": 8499
+     }
+    }
+   ],
+   "colours": [
+    "red",
+    "rose-gold",
+    "gold",
+    "silver",
+    "black",
+    "jet-black"
+   ]
+  },
+  {
+   "slug": "iphone-8-plus",
+   "name": "iPhone 8 Plus",
+   "image": "assets/iphone-8-plus.jpg",
+   "imageWidth": 760,
+   "imageHeight": 690,
+   "condition": "Superb · all original parts",
+   "storages": [
+    {
+     "size": "64",
+     "prices": {
+      "good": 8599,
+      "premium": 9599
+     }
+    }
+   ],
+   "colours": [
+    "silver",
+    "gold",
+    "space-grey",
+    "red"
+   ]
+  },
+  {
+   "slug": "iphone-11",
+   "name": "iPhone 11",
+   "image": "assets/iphone-11.jpg",
+   "imageWidth": 760,
+   "imageHeight": 428,
+   "condition": "Like new · shop warranty",
+   "storages": [
+    {
+     "size": "64",
+     "prices": {
+      "good": 16599,
+      "premium": 17999
+     }
+    },
+    {
+     "size": "128",
+     "prices": {
+      "good": 18499,
+      "premium": 20599
+     }
+    }
+   ],
+   "colours": [
+    "black",
+    "white",
+    "green",
+    "yellow",
+    "purple",
+    "red"
+   ]
+  },
+  {
+   "slug": "iphone-13",
+   "name": "iPhone 13",
+   "image": "assets/iphone-13.jpg",
+   "imageWidth": 678,
+   "imageHeight": 452,
+   "condition": "Like new",
+   "storages": [
+    {
+     "size": "128",
+     "prices": {
+      "good": 25499,
+      "premium": 28499
+     }
+    }
+   ],
+   "colours": [
+    "starlight",
+    "midnight",
+    "blue",
+    "pink",
+    "red"
+   ]
+  },
+  {
+   "slug": "iphone-15",
+   "name": "iPhone 15",
+   "image": "assets/iphone-15.jpg",
+   "imageWidth": 739,
+   "imageHeight": 415,
+   "condition": "Mint · with warranty",
+   "storages": [
+    {
+     "size": "128",
+     "prices": {
+      "good": 49499,
+      "premium": 53499
+     }
+    }
+   ],
+   "colours": [
+    "black",
+    "blue",
+    "green",
+    "yellow",
+    "pink"
+   ]
+  }
+ ]
 }

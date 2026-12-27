@@ -977,3 +977,89 @@ body.pd-open { overflow: hidden; }
   font-weight: 600;
   color: var(--muted);
 }
+
+/* ---------- product photo gallery ----------
+   One main photo inside a fixed neutral frame, the other photos as a strip under
+   it. Photos are never cropped or stretched: object-fit keeps each one whole and
+   the frame stays the same height whatever shape the photo is. */
+.pdetail__gallery { background: #fff; border-bottom: 1px solid var(--line); }
+.pdetail__media--frame {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  padding: 14px;
+  background: #fff;
+}
+.pdetail__zoom {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.pdetail__media--frame .pdetail__zoom img,
+.pdetail__media--frame img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+}
+.pdetail__thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 12px 14px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.pthumb {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.pthumb img { width: 100%; height: 100%; object-fit: contain; }
+.pthumb.is-on { border-color: #111; box-shadow: inset 0 0 0 1px #111; }
+.pthumb:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  place-items: center;
+  padding: 14px;
+  background: rgba(10, 14, 20, 0.94);
+}
+.lightbox.is-open { display: grid; }
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lightbox__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+body.lightbox-open { overflow: hidden; }
+
+@media (min-width: 900px) {
+  .pdetail__media--frame { min-height: 420px; }
+  .pthumb { width: 74px; height: 74px; }
+}
