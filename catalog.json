@@ -100,22 +100,8 @@
         {
           "size": "128",
           "prices": {
-            "good": 34999,
-            "premium": null
-          }
-        },
-        {
-          "size": "256",
-          "prices": {
-            "good": null,
-            "premium": null
-          }
-        },
-        {
-          "size": "512",
-          "prices": {
-            "good": null,
-            "premium": null
+            "good": 25499,
+            "premium": 28499
           }
         }
       ],
