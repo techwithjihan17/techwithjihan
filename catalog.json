@@ -64,9 +64,51 @@
   {
    "slug": "iphone-7",
    "name": "iPhone 7",
-   "image": "assets/iphone-7.jpg",
-   "imageWidth": 760,
-   "imageHeight": 760,
+   "images": [
+    {
+     "src": "assets/iphone-7-1.jpg",
+     "w": 1080,
+     "h": 1080
+    },
+    {
+     "src": "assets/iphone-7-2.jpg",
+     "w": 2048,
+     "h": 1365
+    },
+    {
+     "src": "assets/iphone-7-3.jpg",
+     "w": 1024,
+     "h": 765
+    },
+    {
+     "src": "assets/iphone-7-4.jpg",
+     "w": 554,
+     "h": 554
+    },
+    {
+     "src": "assets/iphone-7-5.jpg",
+     "w": 600,
+     "h": 400
+    },
+    {
+     "src": "assets/iphone-7-6.jpg",
+     "w": 554,
+     "h": 554
+    },
+    {
+     "src": "assets/iphone-7-7.jpg",
+     "w": 480,
+     "h": 640
+    },
+    {
+     "src": "assets/iphone-7-8.jpg",
+     "w": 640,
+     "h": 360
+    }
+   ],
+   "image": "assets/iphone-7-1.jpg",
+   "imageWidth": 1080,
+   "imageHeight": 1080,
    "condition": "Superb · all original parts",
    "storages": [
     {
@@ -96,9 +138,46 @@
   {
    "slug": "iphone-8-plus",
    "name": "iPhone 8 Plus",
-   "image": "assets/iphone-8-plus.jpg",
-   "imageWidth": 760,
-   "imageHeight": 690,
+   "images": [
+    {
+     "src": "assets/iphone-8-plus-1.jpg",
+     "w": 1600,
+     "h": 1452
+    },
+    {
+     "src": "assets/iphone-8-plus-2.jpg",
+     "w": 611,
+     "h": 320
+    },
+    {
+     "src": "assets/iphone-8-plus-3.jpg",
+     "w": 1080,
+     "h": 810
+    },
+    {
+     "src": "assets/iphone-8-plus-4.jpg",
+     "w": 1600,
+     "h": 1067
+    },
+    {
+     "src": "assets/iphone-8-plus-5.jpg",
+     "w": 1024,
+     "h": 1232
+    },
+    {
+     "src": "assets/iphone-8-plus-6.jpg",
+     "w": 1213,
+     "h": 809
+    },
+    {
+     "src": "assets/iphone-8-plus-7.jpg",
+     "w": 819,
+     "h": 1067
+    }
+   ],
+   "image": "assets/iphone-8-plus-1.jpg",
+   "imageWidth": 1600,
+   "imageHeight": 1452,
    "condition": "Superb · all original parts",
    "storages": [
     {
