@@ -324,8 +324,7 @@
 
   var GRADES = [
     { name: "Premium", note: "Top quality, fully checked" },
-    { name: "Good", note: "Decent condition, works well" },
-    { name: "Fair", note: "Low grade, works but shows wear" }
+    { name: "Good", note: "Decent condition, works well" }
   ];
   var DEFAULT_GRADE = "Good";
 
@@ -493,7 +492,7 @@
       if (good) {
         out += '<div class="pdetail__price">' + rupees(good) + "</div>";
         out += '<p class="pdetail__gradeline">Good condition price</p>';
-        out += '<p class="pdetail__note">Premium and Fair rates are confirmed on WhatsApp. ' +
+        out += '<p class="pdetail__note">Premium rates are confirmed on WhatsApp. ' +
           "Storage or colour can also change the price.</p>";
       }
       if (storages.length) {

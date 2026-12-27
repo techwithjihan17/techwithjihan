@@ -89,7 +89,7 @@
       <label>Storage aur uske price</label>
       <div id="stor-rows"></div>
       <div style="margin-top:8px"><button class="btn-line btn-sm" id="add-stor" type="button">+ Storage jodo</button></div>
-      <p class="hint">Har storage ke teen price daalo. Jo grade khali chhodo, uska rate WhatsApp par jayega.</p>
+      <p class="hint">Har storage ke do price daalo: Good aur Premium. Jo khali chhodo, uska rate WhatsApp par jayega.</p>
       <label for="f-photo">Photo</label>
       <input id="f-photo" type="file" accept="image/*">
       <p class="hint">Photo phone se lo to bhi chalega. Badi photo apne aap chhoti ho jati hai.</p>
@@ -191,11 +191,9 @@
     row.innerHTML =
       '<div style="flex:0 0 84px"><label style="margin-top:0">GB</label>' +
       '<input class="s-size" type="number" inputmode="numeric" value="' + (size || "") + '" placeholder="64"></div>' +
-      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Fair ₹</label>' +
-      '<input class="s-fair" type="number" inputmode="numeric" value="' + (prices.fair || "") + '"></div>' +
-      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Good ₹</label>' +
+      '<div style="flex:1;min-width:80px"><label style="margin-top:0">Good ₹</label>' +
       '<input class="s-good" type="number" inputmode="numeric" value="' + (prices.good || "") + '"></div>' +
-      '<div style="flex:1;min-width:70px"><label style="margin-top:0">Premium ₹</label>' +
+      '<div style="flex:1;min-width:80px"><label style="margin-top:0">Premium ₹</label>' +
       '<input class="s-prem" type="number" inputmode="numeric" value="' + (prices.premium || "") + '"></div>' +
       '<button class="btn-danger btn-sm" type="button" style="height:44px">×</button>';
     row.querySelector("button").onclick = function () {
@@ -271,12 +269,11 @@
     STOR_ROWS.forEach(function (row) {
       var size = row.querySelector(".s-size").value.replace(/[^0-9]/g, "");
       var prices = {
-        fair: numOrNull(row.querySelector(".s-fair").value),
         good: numOrNull(row.querySelector(".s-good").value),
         premium: numOrNull(row.querySelector(".s-prem").value)
       };
       if (!size) return;
-      if (prices.fair || prices.good || prices.premium) anyPrice = true;
+      if (prices.good || prices.premium) anyPrice = true;
       storages.push({ size: size, prices: prices });
     });
     var colours = $("f-col").value.split(",").map(function (s) {

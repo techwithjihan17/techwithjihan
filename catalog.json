@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-27",
-  "note": "Prices in rupees: one entry per storage, each with Fair/Good/Premium. null means ask on WhatsApp.",
+  "note": "Prices in rupees: one entry per storage, each with Good and Premium. null means ask on WhatsApp.",
   "phones": [
     {
       "slug": "iphone-7",
@@ -13,7 +13,6 @@
         {
           "size": "32",
           "prices": {
-            "fair": 6499,
             "good": 6999,
             "premium": 7499
           }
@@ -21,7 +20,6 @@
         {
           "size": "128",
           "prices": {
-            "fair": 6999,
             "good": 7899,
             "premium": 8499
           }
@@ -47,7 +45,6 @@
         {
           "size": "64",
           "prices": {
-            "fair": null,
             "good": 14499,
             "premium": null
           }
@@ -71,7 +68,6 @@
         {
           "size": "128",
           "prices": {
-            "fair": null,
             "good": 19999,
             "premium": null
           }
@@ -97,7 +93,6 @@
         {
           "size": "128",
           "prices": {
-            "fair": null,
             "good": 34999,
             "premium": null
           }
@@ -105,7 +100,6 @@
         {
           "size": "256",
           "prices": {
-            "fair": null,
             "good": null,
             "premium": null
           }
@@ -113,7 +107,6 @@
         {
           "size": "512",
           "prices": {
-            "fair": null,
             "good": null,
             "premium": null
           }
@@ -138,7 +131,6 @@
         {
           "size": "128",
           "prices": {
-            "fair": null,
             "good": 48999,
             "premium": null
           }
