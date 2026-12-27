@@ -424,29 +424,6 @@ body.js .view.is-active { display: block; }
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-/* MRP and the discount worked out from it (only shown when an item has an MRP) */
-.pcard__mrp,
-.pdetail__mrp {
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--muted-2);
-  text-decoration: line-through;
-  margin-left: 7px;
-}
-.pdetail__mrp { font-size: 15px; }
-.pcard__off {
-  display: inline-block;
-  margin-left: 7px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: var(--green-soft);
-  color: var(--green-deep);
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  vertical-align: 2px;
-}
 .pcard__price small {
   display: block;
   font-size: 10.5px;
@@ -924,6 +901,40 @@ body.pd-open { overflow: hidden; }
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--muted-2);
+}
+.pcard__mrp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.pcard__mrp s { color: var(--muted-2); }
+.pcard__off {
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-weight: 800;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.pdetail__mrp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--muted-2);
+}
+.pdetail__off {
+  background: var(--green-soft);
+  color: var(--green-deep);
+  font-weight: 800;
+  font-size: 12.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
 }
 .pdetail__intro {
   color: var(--muted);
