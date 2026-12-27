@@ -83,8 +83,12 @@
       <h2 style="margin-top:0" id="form-title">Naya phone</h2>
       <label for="f-name">Phone ka naam</label>
       <input id="f-name" type="text" placeholder="iPhone 12">
-      <label for="f-cond">Condition line (jaise: Superb · all original parts)</label>
-      <input id="f-cond" type="text" placeholder="Superb · all original parts">
+      <!-- Condition text is no longer shown on the site. Field kept (hidden) so any
+           existing value is preserved on save; remove the style to show it again. -->
+      <div id="cond-wrap" style="display:none">
+        <label for="f-cond">Condition line</label>
+        <input id="f-cond" type="text" placeholder="Superb · all original parts">
+      </div>
       <label for="f-col">Colour options (comma se alag)</label>
       <input id="f-col" type="text" placeholder="black, blue, red">
       <label>Storage aur uske price</label>
