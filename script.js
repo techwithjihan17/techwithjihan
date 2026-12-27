@@ -402,7 +402,6 @@
     out += '<div class="pcard__body">';
     out += '<h3 class="pcard__name">' + esc(phone.name) + "</h3>";
     out += '<p class="pcard__spec">' + esc(specLine(phone)) + "</p>";
-    out += '<p class="pcard__cond">' + esc(phone.condition || "") + "</p>";
     out += '<div class="pcard__price">' + price + "</div>";
     out += '<p class="pcard__gradeline">Good condition price</p>';
     out += '<a class="btn btn--wa" href="' + esc(wa) + '" aria-label="Ask on WhatsApp for ' + esc(phone.name) + '">' +
@@ -488,7 +487,6 @@
         esc(phone.name) + ' second-hand phone at Tech With Jihan"></div>';
       out += '<div class="pdetail__body">';
       out += '<h1 class="pdetail__name">' + esc(phone.name) + "</h1>";
-      if (phone.condition) out += '<p class="pdetail__cond">' + esc(phone.condition) + "</p>";
       if (good) {
         out += '<div class="pdetail__price">' + rupees(good) + "</div>";
         out += '<p class="pdetail__gradeline">Good condition price</p>';
