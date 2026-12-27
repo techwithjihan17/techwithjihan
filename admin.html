@@ -89,15 +89,13 @@
       <h2 style="margin-top:0" id="acc-form-title">Naya accessory</h2>
       <label for="a-name">Accessory ka naam</label>
       <input id="a-name" type="text" placeholder="NIRMAX NM-ER64 earphone">
+      <label for="a-cat">Category</label>
+      <select id="a-cat">
+        <option value="glass">Tempered glass</option>
+        <option value="earbuds">Earbuds / earphone</option>
+        <option value="cables">Cables / charging cable</option>
+      </select>
       <div class="row">
-        <div>
-          <label for="a-cat">Category</label>
-          <select id="a-cat">
-            <option value="glass">Tempered glass</option>
-            <option value="earbuds">Earbuds / earphone</option>
-            <option value="cables">Cables / charging cable</option>
-          </select>
-        </div>
         <div>
           <label for="a-price">Price ₹</label>
           <input id="a-price" type="number" inputmode="numeric" placeholder="149">
@@ -420,6 +418,7 @@
   function catLabel(c) {
     if (c === "glass") return "Tempered glass";
     if (c === "earbuds") return "Earbuds";
+    if (c === "cables") return "Cables";
     return c || "";
   }
 
