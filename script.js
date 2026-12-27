@@ -348,11 +348,33 @@
     }
     return null;
   }
-  function priceFor(slug, grade) {
+  function storageList(phone) {
+    return (phone && phone.storages ? phone.storages : []).map(function (s) {
+      return typeof s === "string" ? { size: s, prices: {} } : s;
+    });
+  }
+  function priceFor(slug, size, grade) {
     var phone = phoneBySlug(slug);
-    if (!phone || !phone.prices) return null;
-    var v = phone.prices[String(grade).toLowerCase()];
-    return typeof v === "number" && v > 0 ? v : null;
+    if (!phone) return null;
+    var list = storageList(phone);
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].size) === String(size)) {
+        var v = list[i].prices ? list[i].prices[String(grade).toLowerCase()] : null;
+        return typeof v === "number" && v > 0 ? v : null;
+      }
+    }
+    return null;
+  }
+  function lowestGood(phone) {
+    var best = null;
+    storageList(phone).forEach(function (s) {
+      var v = s.prices ? s.prices.good : null;
+      if (typeof v === "number" && v > 0 && (best === null || v < best)) best = v;
+    });
+    return best;
+  }
+  function specLine(phone) {
+    return storageList(phone).map(function (s) { return s.size + " GB"; }).join(" · ");
   }
   function waHref(name, storage, colour, condition) {
     var bits = [name];
@@ -366,12 +388,13 @@
   /* ---------- render the phone grid from the catalog ---------- */
   function cardHtml(phone) {
     var slug = phone.slug;
-    var storages = phone.storages || [];
+    var storages = storageList(phone);
     var colours = phone.colours || [];
-    var good = phone.prices && phone.prices.good ? phone.prices.good : null;
-    var price = good ? rupees(good) : "";
-    var wa = waHref(phone.name, storages[0] ? storages[0] + " GB" : "", colours[0] ? nice(colours[0]) : "", DEFAULT_GRADE);
-    var out = '<article class="pcard" data-price="' + (good || 0) + '" data-storage="' + esc(storages.join(" ")) +
+    var from = lowestGood(phone);
+    var price = from ? "From " + rupees(from) : "";
+    var wa = waHref(phone.name, storages[0] ? storages[0].size + " GB" : "", colours[0] ? nice(colours[0]) : "", DEFAULT_GRADE);
+    var out = '<article class="pcard" data-price="' + (from || 0) + '" data-storage="' +
+      esc(storages.map(function (s) { return s.size; }).join(" ")) +
       '" data-colour="' + esc(colours.join(" ")) + '" data-cat="" data-slug="' + esc(slug) + '">';
     out += '<div class="pcard__media"><img src="' + esc(phone.image) + '"' +
       (phone.imageWidth ? ' width="' + esc(phone.imageWidth) + '"' : "") +
@@ -379,7 +402,7 @@
       ' alt="' + esc(phone.name) + ' second-hand phone at Tech With Jihan" loading="lazy" decoding="async"></div>';
     out += '<div class="pcard__body">';
     out += '<h3 class="pcard__name">' + esc(phone.name) + "</h3>";
-    out += '<p class="pcard__spec">' + esc(phone.spec || "") + "</p>";
+    out += '<p class="pcard__spec">' + esc(specLine(phone)) + "</p>";
     out += '<p class="pcard__cond">' + esc(phone.condition || "") + "</p>";
     out += '<div class="pcard__price">' + price + "</div>";
     out += '<p class="pcard__gradeline">Good condition price</p>';
@@ -459,9 +482,9 @@
     });
 
     function build(phone) {
-      var storages = phone.storages || [];
+      var storages = storageList(phone);
       var colours = phone.colours || [];
-      var good = phone.prices && phone.prices.good ? phone.prices.good : null;
+      var good = lowestGood(phone);
       var out = '<div class="pdetail__media"><img src="' + esc(phone.image) + '" alt="' +
         esc(phone.name) + ' second-hand phone at Tech With Jihan"></div>';
       out += '<div class="pdetail__body">';
@@ -477,8 +500,8 @@
         out += '<div class="pdetail__group"><h2>Storage</h2><div class="pdetail__opts" data-group="storage">';
         storages.forEach(function (s, i) {
           out += '<button type="button" class="pdopt' + (i === 0 ? " is-on" : "") +
-            '" data-value="' + esc(s) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
-            esc(s) + " GB</button>";
+            '" data-value="' + esc(s.size) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
+            esc(s.size) + " GB</button>";
         });
         out += "</div></div>";
       }
@@ -511,11 +534,11 @@
     }
 
     function wire(phone) {
-      var storages = phone.storages || [];
+      var storages = storageList(phone);
       var colours = phone.colours || [];
       var hasOptions = storages.length > 0 || colours.length > 0;
       var state = {
-        storage: storages[0] || "",
+        storage: storages[0] ? storages[0].size : "",
         colour: colours[0] || "",
         condition: hasOptions ? DEFAULT_GRADE : ""
       };
@@ -523,20 +546,22 @@
       var priceEl = pane.querySelector(".pdetail__price");
       var gradeLine = pane.querySelector(".pdetail__gradeline");
       var noteEl = pane.querySelector(".pdetail__note");
-      var basePrice = phone.prices && phone.prices.good ? phone.prices.good : null;
 
       function refresh() {
         if (priceEl) {
-          var gradePrice = state.condition ? priceFor(phone.slug, state.condition) : null;
-          var shown = gradePrice || basePrice;
-          if (shown) priceEl.textContent = rupees(shown);
-          if (gradeLine) {
-            gradeLine.textContent = gradePrice ? state.condition + " condition price" : "Good condition price";
-          }
-          if (noteEl) {
-            noteEl.textContent = gradePrice
-              ? "Storage or colour can change the price - message us on WhatsApp to confirm."
-              : "Premium and Fair rates are confirmed on WhatsApp. Storage or colour can also change the price.";
+          var gradePrice = state.condition ? priceFor(phone.slug, state.storage, state.condition) : null;
+          if (gradePrice) {
+            priceEl.textContent = rupees(gradePrice);
+            if (gradeLine) gradeLine.textContent = state.condition + " condition price";
+            if (noteEl) {
+              noteEl.textContent = "Colour does not change the price. Message us on WhatsApp to confirm stock.";
+            }
+          } else {
+            priceEl.textContent = "Price on WhatsApp";
+            if (gradeLine) gradeLine.textContent = "";
+            if (noteEl) {
+              noteEl.textContent = "Is storage aur condition ka rate WhatsApp par confirm hota hai.";
+            }
           }
         }
         if (!cta) return;
