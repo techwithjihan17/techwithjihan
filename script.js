@@ -489,13 +489,14 @@
       out += "</div>";
       out += '<div class="pdetail__body">';
       out += '<h1 class="pdetail__name">' + esc(item.name) + "</h1>";
-      if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
-      if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
       if (item.soldOut) out += '<p class="pdetail__soldout">Sold out</p>';
+      if (item.intro) out += '<p class="pdetail__intro">' + esc(item.intro) + "</p>";
       if (item.price) {
         out += '<div class="pdetail__price">' + rupees(item.price) + "</div>";
         out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
       }
+      if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
+      if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
       if (item.details && item.details.length) {
         out += '<div class="pdetail__group"><h2>Details</h2><ul class="pdetail__details">';
         item.details.forEach(function (line) {
@@ -641,6 +642,7 @@
           price: Number(card.getAttribute("data-price")) || null,
           soldOut: !!(tagEl && /sold\s*out/i.test(tagEl.textContent || "")),
           ctaHref: waLink ? waLink.getAttribute("href") : "",
+          intro: card.getAttribute("data-intro") || "",
           details: (card.getAttribute("data-details") || "").split("|").filter(function (t) { return t !== ""; }),
           storages: [],
           colours: [],
