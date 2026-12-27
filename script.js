@@ -313,7 +313,7 @@
   })();
 
   /* ---------------- catalog: phones, photos and condition prices ---------------- */
-  var CATALOG = { phones: [], accessories: [] };
+  var CATALOG = { phones: [] };
 
   var DOTS = {
     red: "#c8102e", "rose-gold": "#e3c0ad", gold: "#e6d3a3", silver: "#d7d9dd",
@@ -347,47 +347,6 @@
     }
     return null;
   }
-  /* ---------- accessories (same catalog file as the phones) ---------- */
-  var SHIELD_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.4 3.2 8.2 7.5 9 4.3-.8 7.5-4.6 7.5-9V6L12 3Z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.6"/></svg>';
-
-  function accessoryBySlug(slug) {
-    var list = CATALOG.accessories || [];
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].slug === slug) return list[i];
-    }
-    return null;
-  }
-  function categoryLabel(cat) {
-    if (cat === "glass") return "Tempered glass";
-    if (cat === "earbuds") return "Earbuds";
-    if (cat === "cables") return "Cables";
-    return nice(cat || "");
-  }
-  /* Discount is worked out from the MRP, never typed: whole percent, rounded down. */
-  function offPct(item) {
-    var price = Number(item && item.price), mrp = Number(item && item.mrp);
-    if (!price || !mrp || mrp <= price) return 0;
-    return Math.floor((mrp - price) * 100 / mrp);
-  }
-  function accPriceHtml(item) {
-    var out = rupees(item.price);
-    var off = offPct(item);
-    if (off) {
-      out += ' <s class="pcard__mrp">' + rupees(item.mrp) + '</s>' +
-        '<span class="pcard__off">' + off + '% off</span>';
-    }
-    return out;
-  }
-
-  function accWaHref(item) {
-    if (item.soldOut) {
-      return waLink("Hi " + SHOP + ", the " + item.name +
-        " shows sold out. Do you have something similar?");
-    }
-    return waLink("Hi " + SHOP + ", I want the " + item.name +
-      (item.price ? " at " + rupees(item.price) : "") + ". Is it available?");
-  }
-
   function storageList(phone) {
     return (phone && phone.storages ? phone.storages : []).map(function (s) {
       return typeof s === "string" ? { size: s, prices: {} } : s;
@@ -414,7 +373,12 @@
     return best;
   }
   function specLine(phone) {
+    if (phone.spec) return phone.spec;
     return storageList(phone).map(function (s) { return s.size + " GB"; }).join(" · ");
+  }
+  function pctOff(mrp, price) {
+    if (!mrp || !price || price >= mrp) return 0;
+    return Math.round((mrp - price) / mrp * 100);
   }
   function waHref(name, storage, colour, condition) {
     var bits = [name];
@@ -431,7 +395,7 @@
     var storages = storageList(phone);
     var colours = phone.colours || [];
     var from = lowestGood(phone);
-    var price = from ? "From " + rupees(from) : "";
+    var price = from ? (phone.mrp ? rupees(from) : "From " + rupees(from)) : "";
     var wa = waHref(phone.name, storages[0] ? storages[0].size + " GB" : "", colours[0] ? nice(colours[0]) : "", DEFAULT_GRADE);
     var out = '<article class="pcard" data-price="' + (from || 0) + '" data-storage="' +
       esc(storages.map(function (s) { return s.size; }).join(" ")) +
@@ -444,7 +408,13 @@
     out += '<h3 class="pcard__name">' + esc(phone.name) + "</h3>";
     out += '<p class="pcard__spec">' + esc(specLine(phone)) + "</p>";
     out += '<div class="pcard__price">' + price + "</div>";
-    out += '<p class="pcard__gradeline">Good condition price</p>';
+    if (phone.mrp && from) {
+      out += '<p class="pcard__mrp"><s>' + rupees(phone.mrp) + "</s>" +
+        '<span class="pcard__off">' + pctOff(phone.mrp, from) + "% off</span></p>";
+      out += '<p class="pcard__gradeline">You save ' + rupees(phone.mrp - from) + "</p>";
+    } else {
+      out += '<p class="pcard__gradeline">Good condition price</p>';
+    }
     out += '<a class="btn btn--wa" href="' + esc(wa) + '" aria-label="Ask on WhatsApp for ' + esc(phone.name) + '">' +
       '<span>Ask on WhatsApp</span></a>';
     out += "</div></article>";
@@ -460,58 +430,14 @@
     if (GRID_REFRESH["grid-mobile"]) GRID_REFRESH["grid-mobile"]();
   }
 
-  /* ---------- render the accessory shelf from the same catalog ---------- */
-  function accCardHtml(item) {
-    var details = (item.details || []).join("|");
-    var tag = item.soldOut ? '<span class="tag">Sold out</span>' : "";
-    var media;
-    if (item.image) {
-      media = '<div class="pcard__media"><img src="' + esc(item.image) + '"' +
-        (item.imageWidth ? ' width="' + esc(item.imageWidth) + '"' : "") +
-        (item.imageHeight ? ' height="' + esc(item.imageHeight) + '"' : "") +
-        ' alt="' + esc(item.name) + ' at Tech With Jihan" loading="lazy" decoding="async">' +
-        tag + "</div>";
-    } else {
-      media = '<div class="pcard__media pcard__media--empty"' +
-        (tag ? "" : ' aria-hidden="true"') + ">" + SHIELD_SVG +
-        "<span>" + esc(categoryLabel(item.category)) + "</span>" + tag + "</div>";
-    }
-    var out = '<article class="pcard" data-price="' + (item.price || 0) +
-      '" data-storage="" data-colour="" data-cat="' + esc(item.category || "") +
-      '" data-slug="' + esc(item.slug) + '" data-intro="' + esc(item.intro || "") +
-      '" data-details="' + esc(details) + '">';
-    out += media;
-    out += '<div class="pcard__body">';
-    out += '<h3 class="pcard__name">' + esc(item.name) + "</h3>";
-    if (item.spec) out += '<p class="pcard__spec">' + esc(item.spec) + "</p>";
-    if (item.condition) out += '<p class="pcard__cond">' + esc(item.condition) + "</p>";
-    if (item.price) out += '<div class="pcard__price">' + accPriceHtml(item) + "</div>";
-    out += '<a class="btn btn--wa" href="' + esc(accWaHref(item)) + '" aria-label="' +
-      (item.soldOut ? "Ask for something similar to " : "Ask on WhatsApp for ") +
-      esc(item.name) + '"><span>' + (item.soldOut ? "Ask for similar" : "Ask on WhatsApp") +
-      "</span></a>";
-    out += "</div></article>";
-    return out;
-  }
-
-  function renderAccessories() {
-    var grid = document.getElementById("grid-acc");
-    if (!grid) return;
-    var html = "";
-    (CATALOG.accessories || []).forEach(function (item) { html += accCardHtml(item); });
-    grid.innerHTML = html;
-    if (GRID_REFRESH["grid-acc"]) GRID_REFRESH["grid-acc"]();
-  }
-
   function loadCatalog() {
     if (typeof fetch !== "function") return;
     fetch("catalog.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data) return;
-        CATALOG = { phones: data.phones || [], accessories: data.accessories || [] };
+        if (!data || !data.phones || !data.phones.length) return;
+        CATALOG = data;
         renderPhones();
-        renderAccessories();
         document.dispatchEvent(new CustomEvent("catalog:ready"));
       })
       .catch(function () { /* keep the cards already in the page */ });
@@ -577,11 +503,8 @@
       if (item.soldOut) out += '<p class="pdetail__soldout">Sold out</p>';
       if (item.intro) out += '<p class="pdetail__intro">' + esc(item.intro) + "</p>";
       if (item.price) {
-        var off = offPct(item);
-        out += '<div class="pdetail__price">' + rupees(item.price) +
-          (off ? ' <s class="pdetail__mrp">' + rupees(item.mrp) + "</s>" : "") + "</div>";
-        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") +
-          (off ? " · " + off + "% off" : "") + "</p>";
+        out += '<div class="pdetail__price">' + rupees(item.price) + "</div>";
+        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
       }
       if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
       if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
@@ -613,9 +536,15 @@
       out += '<h1 class="pdetail__name">' + esc(phone.name) + "</h1>";
       if (good) {
         out += '<div class="pdetail__price">' + rupees(good) + "</div>";
-        out += '<p class="pdetail__gradeline">Good condition price</p>';
-        out += '<p class="pdetail__note">Premium rates are confirmed on WhatsApp. ' +
-          "Storage or colour can also change the price.</p>";
+        if (phone.mrp) {
+          out += '<p class="pdetail__mrp">MRP <s>' + rupees(phone.mrp) + "</s>" +
+            '<span class="pdetail__off">' + pctOff(phone.mrp, good) + "% off</span></p>";
+          out += '<p class="pdetail__note">You save ' + rupees(phone.mrp - good) + " on this phone.</p>";
+        } else {
+          out += '<p class="pdetail__gradeline">Good condition price</p>';
+          out += '<p class="pdetail__note">Premium rates are confirmed on WhatsApp. ' +
+            "Storage or colour can also change the price.</p>";
+        }
       }
       if (storages.length) {
         out += '<div class="pdetail__group"><h2>Storage</h2><div class="pdetail__opts" data-group="storage">';
@@ -636,7 +565,7 @@
         });
         out += "</div></div>";
       }
-      if (storages.length || colours.length) {
+      if (!phone.mrp && (storages.length || colours.length)) {
         out += '<div class="pdetail__group"><h2>Condition</h2><div class="pdetail__opts" data-group="condition">';
         GRADES.forEach(function (g) {
           var on = g.name === DEFAULT_GRADE;
@@ -663,7 +592,7 @@
       var state = {
         storage: storages[0] ? storages[0].size : "",
         colour: colours[0] || "",
-        condition: hasOptions ? DEFAULT_GRADE : ""
+        condition: (hasOptions && !phone.mrp) ? DEFAULT_GRADE : ""
       };
       var cta = pane.querySelector("#pdetail-cta");
       var priceEl = pane.querySelector(".pdetail__price");
@@ -671,7 +600,15 @@
       var noteEl = pane.querySelector(".pdetail__note");
 
       function refresh() {
-        if (priceEl) {
+        if (priceEl && phone.mrp) {
+          var mrpPrice = priceFor(phone.slug, state.storage, "good") || lowestGood(phone);
+          if (mrpPrice) {
+            priceEl.textContent = rupees(mrpPrice);
+            if (gradeLine) gradeLine.innerHTML = "MRP <s>" + rupees(phone.mrp) + "</s>" +
+              '<span class="pdetail__off">' + pctOff(phone.mrp, mrpPrice) + "% off</span>";
+            if (noteEl) noteEl.textContent = "You save " + rupees(phone.mrp - mrpPrice) + " on this phone.";
+          }
+        } else if (priceEl) {
           var gradePrice = state.condition ? priceFor(phone.slug, state.storage, state.condition) : null;
           if (gradePrice) {
             priceEl.textContent = rupees(gradePrice);
@@ -715,30 +652,6 @@
       var phone = phoneBySlug(slug);
       var card = cardForSlug(slug);
       if (!phone && !card) return false;
-      if (!phone) {
-        /* An accessory from catalog.json: its own spec, condition, price,
-           sold-out state and details, instead of the phone options. */
-        var acc = accessoryBySlug(slug);
-        if (acc) {
-          phone = {
-            standalone: true,
-            slug: acc.slug,
-            name: acc.name,
-            image: acc.image || "",
-            spec: acc.spec || "",
-            condition: acc.condition || "",
-            price: acc.price || null,
-            mrp: acc.mrp || null,
-            soldOut: !!acc.soldOut,
-            ctaHref: accWaHref(acc),
-            intro: acc.intro || "",
-            details: (acc.details || []).slice(),
-            storages: [],
-            colours: [],
-            prices: {}
-          };
-        }
-      }
       if (!phone) {
         /* Not a phone in catalog.json - an accessory card, built straight from the
            card's own markup so its spec, condition, price and WhatsApp link carry over. */
@@ -796,9 +709,9 @@
       if (ev.key === "Escape" && openSlug) goBack();
     });
     window.addEventListener("hashchange", sync);
-    /* The catalog also renders the accessory cards, so a deep link straight to an
-       accessory detail (#p/<slug>) only resolves once the catalog has arrived. */
-    document.addEventListener("catalog:ready", function () { sync(); });
+    document.addEventListener("catalog:ready", function () {
+      if (openSlug) openDetail(openSlug);
+    });
     sync();
   })();
 
