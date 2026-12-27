@@ -48,10 +48,14 @@
   }
 
   /* ---------------- listing filters ---------------- */
+  var GRID_REFRESH = {};
+
   function setupFilters(opts) {
     var grid = document.getElementById(opts.grid);
     if (!grid) return;
-    var cards = Array.prototype.slice.call(grid.querySelectorAll(".pcard"));
+    function cardsNow() {
+      return Array.prototype.slice.call(grid.querySelectorAll(".pcard"));
+    }
     var countEl = document.getElementById(opts.count);
     var emptyEl = document.getElementById(opts.empty);
     var sortEl = document.getElementById(opts.sort);
@@ -90,6 +94,7 @@
     }
 
     function apply() {
+      var cards = cardsNow();
       var shown = 0;
       cards.forEach(function (card) {
         var on = matches(card);
@@ -116,6 +121,7 @@
       if (emptyEl) emptyEl.classList.toggle("is-on", shown === 0);
     }
 
+    GRID_REFRESH[opts.grid] = apply;
     if (sortEl) sortEl.addEventListener("change", apply);
     if (clearEl) {
       clearEl.addEventListener("click", function () {
@@ -306,143 +312,167 @@
     setStep(1);
   })();
 
-  /* ---------------- condition prices (prices.json) ---------------- */
-  var PRICES = { phones: {} };
+  /* ---------------- catalog: phones, photos and condition prices ---------------- */
+  var CATALOG = { phones: [] };
 
+  var DOTS = {
+    red: "#c8102e", "rose-gold": "#e3c0ad", gold: "#e6d3a3", silver: "#d7d9dd",
+    black: "#1c1c1e", "jet-black": "#0d0d0d", "space-grey": "#5b5f66", white: "#f4f4f4",
+    green: "#a9c9a4", yellow: "#f2e39b", purple: "#cbb6d6", starlight: "#efe4d8",
+    midnight: "#2b3242", blue: "#33548f", pink: "#f0c6cf"
+  };
+
+  var GRADES = [
+    { name: "Premium", note: "Top quality, fully checked" },
+    { name: "Good", note: "Decent condition, works well" },
+    { name: "Fair", note: "Low grade, works but shows wear" }
+  ];
+  var DEFAULT_GRADE = "Good";
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function nice(code) {
+    return String(code).replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+  }
+  function rupees(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
+  function slugify(s) {
+    return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function listOf(value) {
+    return (value || "").split(" ").filter(function (s) { return s !== ""; });
+  }
+  function phoneBySlug(slug) {
+    for (var i = 0; i < CATALOG.phones.length; i++) {
+      if (CATALOG.phones[i].slug === slug) return CATALOG.phones[i];
+    }
+    return null;
+  }
   function priceFor(slug, grade) {
-    var entry = PRICES && PRICES.phones ? PRICES.phones[slug] : null;
-    if (!entry) return null;
-    var v = entry[String(grade).toLowerCase()];
+    var phone = phoneBySlug(slug);
+    if (!phone || !phone.prices) return null;
+    var v = phone.prices[String(grade).toLowerCase()];
     return typeof v === "number" && v > 0 ? v : null;
   }
-
-  function loadPrices() {
-    if (typeof fetch !== "function") return;
-    fetch("prices.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.phones) return;
-        PRICES = data;
-        document.dispatchEvent(new CustomEvent("prices:ready"));
-      })
-      .catch(function () { /* keep the prices already in the page */ });
+  function waHref(name, storage, colour, condition) {
+    var bits = [name];
+    if (storage) bits.push(storage);
+    if (colour) bits.push(colour);
+    if (condition) bits.push(condition + " condition");
+    return waLink("Hi " + SHOP + ", I want the " + bits.join(" · ") +
+      ". Is it available, and what is the price?");
   }
 
-  /* ---------------- product detail view ---------------- */
+  /* ---------- render the phone grid from the catalog ---------- */
+  function cardHtml(phone) {
+    var slug = phone.slug;
+    var storages = phone.storages || [];
+    var colours = phone.colours || [];
+    var good = phone.prices && phone.prices.good ? phone.prices.good : null;
+    var price = good ? rupees(good) : "";
+    var wa = waHref(phone.name, storages[0] ? storages[0] + " GB" : "", colours[0] ? nice(colours[0]) : "", DEFAULT_GRADE);
+    var out = '<article class="pcard" data-price="' + (good || 0) + '" data-storage="' + esc(storages.join(" ")) +
+      '" data-colour="' + esc(colours.join(" ")) + '" data-cat="" data-slug="' + esc(slug) + '">';
+    out += '<div class="pcard__media"><img src="' + esc(phone.image) + '"' +
+      (phone.imageWidth ? ' width="' + esc(phone.imageWidth) + '"' : "") +
+      (phone.imageHeight ? ' height="' + esc(phone.imageHeight) + '"' : "") +
+      ' alt="' + esc(phone.name) + ' second-hand phone at Tech With Jihan" loading="lazy" decoding="async"></div>';
+    out += '<div class="pcard__body">';
+    out += '<h3 class="pcard__name">' + esc(phone.name) + "</h3>";
+    out += '<p class="pcard__spec">' + esc(phone.spec || "") + "</p>";
+    out += '<p class="pcard__cond">' + esc(phone.condition || "") + "</p>";
+    out += '<div class="pcard__price">' + price + "</div>";
+    out += '<p class="pcard__gradeline">Good condition price</p>';
+    out += '<a class="btn btn--wa" href="' + esc(wa) + '" aria-label="Ask on WhatsApp for ' + esc(phone.name) + '">' +
+      '<span>Ask on WhatsApp</span></a>';
+    out += "</div></article>";
+    return out;
+  }
+
+  function renderPhones() {
+    var grid = document.getElementById("grid-mobile");
+    if (!grid || !CATALOG.phones.length) return;
+    var html = "";
+    CATALOG.phones.forEach(function (phone) { html += cardHtml(phone); });
+    grid.innerHTML = html;
+    if (GRID_REFRESH["grid-mobile"]) GRID_REFRESH["grid-mobile"]();
+  }
+
+  function loadCatalog() {
+    if (typeof fetch !== "function") return;
+    fetch("catalog.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.phones || !data.phones.length) return;
+        CATALOG = data;
+        renderPhones();
+        document.dispatchEvent(new CustomEvent("catalog:ready"));
+      })
+      .catch(function () { /* keep the cards already in the page */ });
+  }
+
+  /* ---------- product detail view ---------- */
   (function productDetail() {
     var overlay = document.getElementById("pdetail");
     var pane = document.getElementById("pdetail-body");
     var backBtn = document.getElementById("pdetail-back");
     if (!overlay || !pane) return;
 
-    var cards = Array.prototype.slice.call(document.querySelectorAll(".pcard"));
-    if (!cards.length) return;
-
-    var DOTS = {
-      red: "#c8102e", "rose-gold": "#e3c0ad", gold: "#e6d3a3", silver: "#d7d9dd",
-      black: "#1c1c1e", "jet-black": "#0d0d0d", "space-grey": "#5b5f66", white: "#f4f4f4",
-      green: "#a9c9a4", yellow: "#f2e39b", purple: "#cbb6d6", starlight: "#efe4d8",
-      midnight: "#2b3242", blue: "#33548f", pink: "#f0c6cf"
-    };
-
-    var GRADES = [
-      { name: "Premium", note: "Top quality, fully checked" },
-      { name: "Good", note: "Decent condition, works well" },
-      { name: "Fair", note: "Low grade, works but shows wear" }
-    ];
-    var DEFAULT_GRADE = "Good";
-
-    var bySlug = {};
     var lastList = "#mobile";
     var openSlug = "";
 
-    function slugify(s) {
-      return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    }
-    function nice(code) {
-      return String(code).replace(/-/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
-    }
-    function rupees(n) { return "₹" + Number(n).toLocaleString("en-IN"); }
-    function esc(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function listOf(value) {
-      return (value || "").split(" ").filter(function (s) { return s !== ""; });
-    }
-
-    function applyCardPrices() {
-      cards.forEach(function (card) {
-        var nameEl = card.querySelector(".pcard__name");
-        if (!nameEl) return;
-        var good = priceFor(slugify(nameEl.textContent.trim()), "Good");
-        if (!good) return;
-        var priceEl = card.querySelector(".pcard__price");
-        if (priceEl) priceEl.textContent = rupees(good);
-        card.setAttribute("data-price", String(good));
-      });
-    }
-    document.addEventListener("prices:ready", applyCardPrices);
-
-    cards.forEach(function (card) {
+    function slugFromCard(card) {
+      var s = card.getAttribute("data-slug");
+      if (s) return s;
       var nameEl = card.querySelector(".pcard__name");
-      if (!nameEl) return;
-      var name = nameEl.textContent.trim();
-      var slug = slugify(name);
-      if (!slug || bySlug[slug]) return;
-      bySlug[slug] = card;
-      card.setAttribute("tabindex", "0");
-      card.setAttribute("role", "link");
-      card.setAttribute("aria-label", "Open details for " + name);
-      card.addEventListener("click", function (ev) {
-        if (ev.target.closest && ev.target.closest("a")) return;
-        location.hash = "p/" + slug;
-      });
-      card.addEventListener("keydown", function (ev) {
-        if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
-          ev.preventDefault();
-          location.hash = "p/" + slug;
-        }
-      });
+      return nameEl ? slugify(nameEl.textContent.trim()) : "";
+    }
+
+    function cardForSlug(slug) {
+      var cards = document.querySelectorAll(".pcard");
+      for (var i = 0; i < cards.length; i++) {
+        if (slugFromCard(cards[i]) === slug) return cards[i];
+      }
+      return null;
+    }
+
+    /* delegated: works for cards rendered later too */
+    document.addEventListener("click", function (ev) {
+      var card = ev.target.closest ? ev.target.closest(".pcard") : null;
+      if (!card) return;
+      if (ev.target.closest("a")) return;
+      var slug = slugFromCard(card);
+      if (slug) location.hash = "p/" + slug;
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" && ev.key !== " " && ev.key !== "Spacebar") return;
+      var card = document.activeElement && document.activeElement.classList &&
+        document.activeElement.classList.contains("pcard") ? document.activeElement : null;
+      if (!card) return;
+      ev.preventDefault();
+      var slug = slugFromCard(card);
+      if (slug) location.hash = "p/" + slug;
+    });
+    document.addEventListener("focusin", function (ev) {
+      var card = ev.target.closest ? ev.target.closest(".pcard") : null;
+      if (card && !card.hasAttribute("tabindex")) card.setAttribute("tabindex", "0");
     });
 
-    function waHref(name, storage, colour, condition) {
-      var bits = [name];
-      if (storage) bits.push(storage);
-      if (colour) bits.push(colour);
-      if (condition) bits.push(condition + " condition");
-      return waLink("Hi " + SHOP + ", I want the " + bits.join(" · ") +
-        ". Is it available, and what is the price?");
-    }
-
-    function build(card) {
-      var nameEl = card.querySelector(".pcard__name");
-      var name = nameEl ? nameEl.textContent.trim() : "";
-      var condEl = card.querySelector(".pcard__cond");
-      var img = card.querySelector(".pcard__media img");
-      var price = card.getAttribute("data-price") || "";
-      var storages = listOf(card.getAttribute("data-storage"));
-      var colours = listOf(card.getAttribute("data-colour"));
-
-      var out = "";
-      if (img) {
-        out += '<div class="pdetail__media"><img src="' + esc(img.getAttribute("src")) + '" alt="' +
-          esc(img.getAttribute("alt") || name) + '"' +
-          (img.getAttribute("width") ? ' width="' + esc(img.getAttribute("width")) + '"' : "") +
-          (img.getAttribute("height") ? ' height="' + esc(img.getAttribute("height")) + '"' : "") +
-          "></div>";
-      }
+    function build(phone) {
+      var storages = phone.storages || [];
+      var colours = phone.colours || [];
+      var good = phone.prices && phone.prices.good ? phone.prices.good : null;
+      var out = '<div class="pdetail__media"><img src="' + esc(phone.image) + '" alt="' +
+        esc(phone.name) + ' second-hand phone at Tech With Jihan"></div>';
       out += '<div class="pdetail__body">';
-      out += '<h1 class="pdetail__name">' + esc(name) + "</h1>";
-      if (condEl) out += '<p class="pdetail__cond">' + esc(condEl.textContent.trim()) + "</p>";
-      if (price) {
-        out += '<div class="pdetail__price">' + rupees(price) + "</div>";
-        if (storages.length || colours.length) {
-          out += '<p class="pdetail__gradeline">Good condition price</p>';
-          out += '<p class="pdetail__note">Premium and Fair rates are confirmed on WhatsApp. ' +
-            "Storage or colour can also change the price.</p>";
-        }
+      out += '<h1 class="pdetail__name">' + esc(phone.name) + "</h1>";
+      if (phone.condition) out += '<p class="pdetail__cond">' + esc(phone.condition) + "</p>";
+      if (good) {
+        out += '<div class="pdetail__price">' + rupees(good) + "</div>";
+        out += '<p class="pdetail__gradeline">Good condition price</p>';
+        out += '<p class="pdetail__note">Premium and Fair rates are confirmed on WhatsApp. ' +
+          "Storage or colour can also change the price.</p>";
       }
-
       if (storages.length) {
         out += '<div class="pdetail__group"><h2>Storage</h2><div class="pdetail__opts" data-group="storage">';
         storages.forEach(function (s, i) {
@@ -462,7 +492,6 @@
         });
         out += "</div></div>";
       }
-
       if (storages.length || colours.length) {
         out += '<div class="pdetail__group"><h2>Condition</h2><div class="pdetail__opts" data-group="condition">';
         GRADES.forEach(function (g) {
@@ -474,7 +503,6 @@
         });
         out += "</div></div>";
       }
-
       out += '<a class="btn btn--wa pdetail__cta" id="pdetail-cta" href="#">Ask on WhatsApp</a>';
       out += '<a class="pdetail__call" href="tel:+917439096206">Or call the shop: +91 74390 96206</a>';
       out += '<p class="pdetail__hint">Stock changes daily. Message us to check this model.</p>';
@@ -482,15 +510,9 @@
       return out;
     }
 
-    function wire(card, slug) {
-      var nameEl = card.querySelector(".pcard__name");
-      var name = nameEl ? nameEl.textContent.trim() : "";
-      var basePrice = card.getAttribute("data-price") || "";
-      var priceEl = pane.querySelector(".pdetail__price");
-      var gradeLine = pane.querySelector(".pdetail__gradeline");
-      var noteEl = pane.querySelector(".pdetail__note");
-      var storages = listOf(card.getAttribute("data-storage"));
-      var colours = listOf(card.getAttribute("data-colour"));
+    function wire(phone) {
+      var storages = phone.storages || [];
+      var colours = phone.colours || [];
       var hasOptions = storages.length > 0 || colours.length > 0;
       var state = {
         storage: storages[0] || "",
@@ -498,27 +520,28 @@
         condition: hasOptions ? DEFAULT_GRADE : ""
       };
       var cta = pane.querySelector("#pdetail-cta");
+      var priceEl = pane.querySelector(".pdetail__price");
+      var gradeLine = pane.querySelector(".pdetail__gradeline");
+      var noteEl = pane.querySelector(".pdetail__note");
+      var basePrice = phone.prices && phone.prices.good ? phone.prices.good : null;
 
       function refresh() {
         if (priceEl) {
-          var gradePrice = state.condition ? priceFor(slug, state.condition) : null;
+          var gradePrice = state.condition ? priceFor(phone.slug, state.condition) : null;
           var shown = gradePrice || basePrice;
           if (shown) priceEl.textContent = rupees(shown);
           if (gradeLine) {
-            gradeLine.textContent = gradePrice
-              ? state.condition + " condition price"
-              : "Good condition price";
+            gradeLine.textContent = gradePrice ? state.condition + " condition price" : "Good condition price";
           }
           if (noteEl) {
             noteEl.textContent = gradePrice
               ? "Storage or colour can change the price - message us on WhatsApp to confirm."
-              : "Premium and Fair rates are confirmed on WhatsApp. " +
-                "Storage or colour can also change the price.";
+              : "Premium and Fair rates are confirmed on WhatsApp. Storage or colour can also change the price.";
           }
         }
         if (!cta) return;
         cta.setAttribute("href", waHref(
-          name,
+          phone.name,
           state.storage ? state.storage + " GB" : "",
           state.colour ? nice(state.colour) : "",
           state.condition
@@ -541,15 +564,27 @@
     }
 
     function openDetail(slug) {
-      var card = bySlug[slug];
-      if (!card) return false;
-      pane.innerHTML = build(card);
+      var phone = phoneBySlug(slug);
+      var card = cardForSlug(slug);
+      if (!phone && !card) return false;
+      if (!phone) {
+        phone = {
+          slug: slug,
+          name: (card.querySelector(".pcard__name") || {}).textContent || slug,
+          image: (card.querySelector(".pcard__media img") || {}).src || "",
+          condition: (card.querySelector(".pcard__cond") || {}).textContent || "",
+          storages: listOf(card.getAttribute("data-storage")),
+          colours: listOf(card.getAttribute("data-colour")),
+          prices: { good: Number(card.getAttribute("data-price")) || null }
+        };
+      }
+      pane.innerHTML = build(phone);
       overlay.hidden = false;
       document.body.classList.add("pd-open");
       var scroller = overlay.querySelector(".pdetail__scroll");
       if (scroller) scroller.scrollTop = 0;
       openSlug = slug;
-      wire(card, slug);
+      wire(phone);
       return true;
     }
 
@@ -561,9 +596,7 @@
       openSlug = "";
     }
 
-    function goBack() {
-      location.hash = lastList.replace(/^#/, "");
-    }
+    function goBack() { location.hash = lastList.replace(/^#/, ""); }
 
     function sync() {
       var h = (location.hash || "").replace(/^#\/?/, "");
@@ -580,11 +613,11 @@
       if (ev.key === "Escape" && openSlug) goBack();
     });
     window.addEventListener("hashchange", sync);
-    document.addEventListener("prices:ready", function () {
+    document.addEventListener("catalog:ready", function () {
       if (openSlug) openDetail(openSlug);
     });
     sync();
-    loadPrices();
   })();
 
+  loadCatalog();
 })();
