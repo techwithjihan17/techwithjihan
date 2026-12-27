@@ -146,6 +146,7 @@
       "spec": "ESD anti-static · edge-to-edge",
       "condition": "For iPhone and Android models",
       "price": 129,
+      "mrp": null,
       "soldOut": false,
       "intro": "A tempered glass screen protector for everyday iPhone and Android phones.",
       "details": [
@@ -153,9 +154,9 @@
         "ESD anti-static treatment",
         "Fits iPhone and Android models - tell us your phone and we will match the right size"
       ],
-      "image": "",
-      "imageWidth": 0,
-      "imageHeight": 0
+      "image": "assets/meetlucky-200cc-tempered-glass-1798363562069.jpg",
+      "imageWidth": 1000,
+      "imageHeight": 1000
     },
     {
       "slug": "nirmax-nm-er64-earphone",
