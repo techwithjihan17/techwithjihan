@@ -360,6 +360,7 @@
   function categoryLabel(cat) {
     if (cat === "glass") return "Tempered glass";
     if (cat === "earbuds") return "Earbuds";
+    if (cat === "cables") return "Cables";
     return nice(cat || "");
   }
   function accWaHref(item) {
