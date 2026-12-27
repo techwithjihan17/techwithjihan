@@ -15,7 +15,7 @@
   .sub { color:var(--muted); font-size:13.5px; margin-bottom:14px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
   label { display:block; font-size:12.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:10px 0 4px; }
-  input[type=text], input[type=password], input[type=number], input[type=file], select, textarea {
+  input[type=text], input[type=password], input[type=number], input[type=file], textarea {
     width:100%; padding:11px 12px; border:1.5px solid var(--line); border-radius:10px; font:inherit; background:#fff; }
   .row { display:flex; gap:10px; }
   .row > div { flex:1; }
@@ -41,7 +41,7 @@
 <body>
 <div class="wrap">
   <h1>Tech With Jihan · Admin</h1>
-  <p class="sub">Yahan se phone aur accessory - photo, price aur details - badlo. Save karte hi site update ho jayegi (1 minute).</p>
+  <p class="sub">Yahan se phone, photo aur condition ke price badlo. Save karte hi site update ho jayegi (1 minute).</p>
 
   <!-- connect -->
   <div class="card" id="connect-box">
@@ -66,8 +66,8 @@
   <!-- main -->
   <div id="main" class="hide">
     <div class="card">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:150px;font-weight:700" id="who">Connected</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="flex:1;font-weight:700" id="who">Connected</div>
         <button class="btn-line btn-sm" id="reload">Reload</button>
         <button class="btn-line btn-sm" id="disconnect">Disconnect</button>
       </div>
@@ -77,55 +77,6 @@
       <h2 style="margin-top:0">Phones</h2>
       <div id="list"></div>
       <div style="margin-top:12px"><button class="btn-primary" id="new">+ Naya phone jodo</button></div>
-    </div>
-
-    <div class="card">
-      <h2 style="margin-top:0">Accessories</h2>
-      <div id="acc-list"></div>
-      <div style="margin-top:12px"><button class="btn-primary" id="acc-new">+ Naya accessory jodo</button></div>
-    </div>
-
-    <div class="card hide" id="acc-form-box">
-      <h2 style="margin-top:0" id="acc-form-title">Naya accessory</h2>
-      <label for="a-name">Accessory ka naam</label>
-      <input id="a-name" type="text" placeholder="NIRMAX NM-ER64 earphone">
-      <label for="a-cat">Category</label>
-      <select id="a-cat">
-        <option value="glass">Tempered glass</option>
-        <option value="earbuds">Earbuds / earphone</option>
-        <option value="cables">Cables / charging cable</option>
-      </select>
-      <div class="row">
-        <div>
-          <label for="a-price">Price ₹</label>
-          <input id="a-price" type="number" inputmode="numeric" placeholder="149">
-        </div>
-        <div>
-          <label for="a-mrp">MRP ₹ (optional)</label>
-          <input id="a-mrp" type="number" inputmode="numeric" placeholder="199">
-        </div>
-      </div>
-      <p class="hint">MRP daalne par site khud % off nikaal kar dikhayegi. Khali chhodo to koi discount nahi dikhega.</p>
-      <label for="a-spec">Ek line ka spec (card par dikhta hai)</label>
-      <input id="a-spec" type="text" placeholder="3.5 mm wired · with mic">
-      <label for="a-cond">Condition line (card par dikhta hai)</label>
-      <input id="a-cond" type="text" placeholder="Brand new">
-      <label for="a-intro">Opening line (detail page par)</label>
-      <textarea id="a-intro" rows="2" placeholder="A wired in-ear earphone for phones, tablets and laptops that still have a 3.5 mm socket."></textarea>
-      <label for="a-details">Details bullets (har line ek bullet)</label>
-      <textarea id="a-details" rows="5" placeholder="3.5 mm jack, so it works with any standard headphone socket&#10;Built-in microphone for calls"></textarea>
-      <label for="a-photo">Photo</label>
-      <input id="a-photo" type="file" accept="image/*">
-      <p class="hint">Photo phone se lo to bhi chalega. Badi photo apne aap chhoti ho jati hai.</p>
-      <label for="a-sold" style="display:flex;align-items:center;gap:9px;text-transform:none;letter-spacing:0;font-size:14px;color:#101828;margin-top:12px">
-        <input id="a-sold" type="checkbox" style="width:18px;height:18px;flex:0 0 auto">
-        Sold out - site par "Sold out" dikhega aur button "Ask for similar" ho jayega
-      </label>
-      <div style="margin-top:14px;display:flex;gap:10px">
-        <button class="btn-primary" id="a-save">Save</button>
-        <button class="btn-line" id="a-cancel">Cancel</button>
-      </div>
-      <div class="msg" id="a-msg"></div>
     </div>
 
     <div class="card hide" id="form-box">
@@ -163,7 +114,7 @@
   var CATALOG = "catalog.json";
   var KEY = "twj_admin_token";
   var token = localStorage.getItem(KEY) || "";
-  var catalog = null, catalogSha = null, editing = null, accEditing = null;
+  var catalog = null, catalogSha = null, editing = null;
   var STOR_ROWS = [];
   var $ = function (id) { return document.getElementById(id); };
 
@@ -200,7 +151,7 @@
   }
 
   function loadCatalog() {
-    return readFile().then(function () { render(); renderAcc(); });
+    return readFile().then(function () { render(); });
   }
 
   function updateCatalog(mutate, message) {
@@ -388,7 +339,17 @@
           if (data.phones[i].slug === slug) { at = i; break; }
         }
         if (at === -1) data.phones.push(entry);
-        else data.phones[at] = entry;
+        else {
+          /* keep fields the form does not edit (mrp, spec, anything added later) */
+          var merged = {}, k;
+          for (k in data.phones[at]) {
+            if (Object.prototype.hasOwnProperty.call(data.phones[at], k)) merged[k] = data.phones[at][k];
+          }
+          for (k in entry) {
+            if (Object.prototype.hasOwnProperty.call(entry, k)) merged[k] = entry[k];
+          }
+          data.phones[at] = merged;
+        }
       }, "Admin: " + (editing === null ? "add " : "update ") + name);
     }).then(function () {
       msg(out, "Save ho gaya. Site 1 minute me update ho jayegi.", true);
@@ -406,155 +367,6 @@
       data.phones = data.phones.filter(function (x) { return x.slug !== p.slug; });
     }, "Admin: remove " + p.name).then(function () {
       render();
-    }).catch(function (e) { alert("Hata nahi paya: " + e.message); });
-  }
-
-  /* ---------------- accessories ---------------- */
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function accList() { return (catalog && catalog.accessories) || []; }
-  function catLabel(c) {
-    if (c === "glass") return "Tempered glass";
-    if (c === "earbuds") return "Earbuds";
-    if (c === "cables") return "Cables";
-    return c || "";
-  }
-
-  function renderAcc() {
-    var box = $("acc-list");
-    box.innerHTML = "";
-    var list = accList();
-    if (!list.length) {
-      box.innerHTML = '<p class="sub" style="margin:0">Abhi koi accessory nahi hai. Neeche se jodo.</p>';
-      return;
-    }
-    list.forEach(function (it, i) {
-      var row = document.createElement("div");
-      row.className = "list-item";
-      var meta = (it.price ? "₹" + Number(it.price).toLocaleString("en-IN") : "price nahi");
-      if (it.price && it.mrp && Number(it.mrp) > Number(it.price)) {
-        meta += " · MRP ₹" + Number(it.mrp).toLocaleString("en-IN") + " · " +
-          Math.floor((it.mrp - it.price) * 100 / it.mrp) + "% off";
-      }
-      meta += " · " + catLabel(it.category) + (it.soldOut ? " · Sold out" : "");
-      row.innerHTML = (it.image
-          ? '<img src="' + esc(it.image) + '" alt="">'
-          : '<div style="width:44px;height:44px;border-radius:8px;background:#eef1f5"></div>') +
-        '<div class="nm">' + esc(it.name) + '<div class="pr">' + esc(meta) + '</div></div>';
-      var edit = document.createElement("button");
-      edit.className = "btn-line btn-sm"; edit.textContent = "Edit";
-      edit.onclick = function () { openAccForm(i); };
-      var del = document.createElement("button");
-      del.className = "btn-danger btn-sm"; del.textContent = "Hatao";
-      del.onclick = function () { removeAcc(i); };
-      row.appendChild(edit); row.appendChild(del);
-      box.appendChild(row);
-    });
-  }
-
-  function openAccForm(index) {
-    accEditing = index;
-    var it = index === null
-      ? { category: "glass", details: [], soldOut: false }
-      : accList()[index];
-    $("acc-form-title").textContent = index === null ? "Naya accessory" : "Edit: " + it.name;
-    $("a-name").value = it.name || "";
-    $("a-cat").value = it.category || "glass";
-    $("a-price").value = it.price || "";
-    $("a-mrp").value = it.mrp || "";
-    $("a-spec").value = it.spec || "";
-    $("a-cond").value = it.condition || "";
-    $("a-intro").value = it.intro || "";
-    $("a-details").value = (it.details || []).join("\n");
-    $("a-sold").checked = !!it.soldOut;
-    $("a-photo").value = "";
-    $("a-msg").textContent = "";
-    $("acc-form-box").classList.remove("hide");
-    $("a-name").focus();
-  }
-
-  function saveAcc() {
-    var out = $("a-msg");
-    var name = $("a-name").value.trim();
-    var price = numOrNull($("a-price").value);
-    if (!name) { msg(out, "Accessory ka naam likho.", false); return; }
-    if (!price) { msg(out, "Price daalo.", false); return; }
-    var existing = accEditing === null ? null : accList()[accEditing];
-    var slug = existing ? existing.slug : slugify(name);
-    if (!slug) { msg(out, "Naam me kam se kam ek letter ya number daalo.", false); return; }
-    if (!existing) {
-      var taken = accList().some(function (x) { return x.slug === slug; });
-      if (taken) slug = slug + "-2";
-    }
-    var details = $("a-details").value.split("\n").map(function (line) {
-      return line.replace(/^\s*[-*•]\s*/, "").trim();
-    }).filter(Boolean);
-    var file = $("a-photo").files[0];
-    var imagePath = existing ? (existing.image || "") : "";
-    var dims = {
-      w: existing ? (existing.imageWidth || 0) : 0,
-      h: existing ? (existing.imageHeight || 0) : 0
-    };
-
-    msg(out, "Save ho raha hai…", true);
-    var chain = Promise.resolve();
-    if (file) {
-      chain = chain.then(function () { return shrink(file); }).then(function (res) {
-        return blobB64(res.blob).then(function (data) {
-          var path = "assets/" + slug + "-" + Date.now() + ".jpg";
-          return api("/repos/" + OWNER + "/" + REPO + "/contents/" + path, {
-            method: "PUT",
-            body: JSON.stringify({ message: "Admin: photo for " + name, content: data, branch: BRANCH })
-          }).then(function () {
-            imagePath = path; dims = { w: res.width, h: res.height };
-          });
-        });
-      });
-    }
-
-    chain.then(function () {
-      var entry = {
-        slug: slug,
-        name: name,
-        category: $("a-cat").value,
-        spec: $("a-spec").value.trim(),
-        condition: $("a-cond").value.trim(),
-        price: price,
-        mrp: numOrNull($("a-mrp").value),
-        soldOut: $("a-sold").checked,
-        intro: $("a-intro").value.trim(),
-        details: details,
-        image: imagePath,
-        imageWidth: dims.w || 0,
-        imageHeight: dims.h || 0
-      };
-      return updateCatalog(function (data) {
-        if (!data.accessories) data.accessories = [];
-        var at = -1;
-        for (var i = 0; i < data.accessories.length; i++) {
-          if (data.accessories[i].slug === slug) { at = i; break; }
-        }
-        if (at === -1) data.accessories.push(entry);
-        else data.accessories[at] = entry;
-      }, "Admin: " + (accEditing === null ? "add " : "update ") + name);
-    }).then(function () {
-      msg(out, "Save ho gaya. Site 1 minute me update ho jayegi.", true);
-      $("acc-form-box").classList.add("hide");
-      renderAcc();
-    }).catch(function (e) {
-      msg(out, "Save nahi hua: " + e.message, false);
-    });
-  }
-
-  function removeAcc(index) {
-    var it = accList()[index];
-    if (!confirm(it.name + " ko site se hata dein?")) return;
-    updateCatalog(function (data) {
-      data.accessories = (data.accessories || []).filter(function (x) { return x.slug !== it.slug; });
-    }, "Admin: remove " + it.name).then(function () {
-      renderAcc();
     }).catch(function (e) { alert("Hata nahi paya: " + e.message); });
   }
 
@@ -587,9 +399,6 @@
     $("tok").value = ""; $("connect-msg").textContent = "";
   };
   $("new").onclick = function () { openForm(null); };
-  $("acc-new").onclick = function () { openAccForm(null); };
-  $("a-save").onclick = saveAcc;
-  $("a-cancel").onclick = function () { $("acc-form-box").classList.add("hide"); };
   $("cancel").onclick = function () { $("form-box").classList.add("hide"); };
   $("save").onclick = save;
   $("reload").onclick = function () { loadCatalog().catch(function (e) { alert("Reload nahi hua: " + e.message); }); };
