@@ -25,10 +25,40 @@ off, only the Mobile view is visible; the other views are plain `hidden` section
 
 ## Editing content
 
-Product cards live in `index.html` inside `#grid-mobile` and `#grid-acc`. Each card carries
-`data-price`, `data-storage` and `data-colour` (or `data-cat` for accessories) - those
-attributes drive the filters, so keep them in sync with the visible text when you edit a
-card. Prices in the sort use `data-price` as a plain number (8499, not "8,499").
+Phones are driven by `catalog.json` (`phones[]`); the cards already in `index.html`
+inside `#grid-mobile` are only the no-JavaScript fallback. Accessories live in the same
+file under `accessories[]` and are rendered into `#grid-acc` by `script.js` - there is no
+accessory markup in `index.html`, so the catalog is the one place to edit them.
+
+Every rendered card carries `data-price`, `data-storage` and `data-colour` (or `data-cat`
+for accessories) - those attributes drive the filters and the sort, so keep them in sync
+with the visible text when you edit a card. Prices in the sort use `data-price` as a plain
+number (8499, not "8,499").
+
+### Accessory entries
+
+```json
+{
+  "slug": "nirmax-nm-er64-earphone",   // also the detail URL: index.html#p/<slug>
+  "name": "NIRMAX NM-ER64 earphone",
+  "category": "earbuds",               // "glass", "earbuds" or "cables" - matches the filter chips
+  "spec": "3.5 mm wired · with mic",   // one line on the card
+  "condition": "Brand new",            // one line on the card
+  "price": 149,
+  "mrp": 199,                          // optional: struck-through MRP; % off is computed from it
+  "soldOut": false,                    // adds the Sold out badge, CTA asks for something similar
+  "intro": "A wired in-ear earphone ...",  // opening line on the detail page
+  "details": ["3.5 mm jack ...", "..."],   // bullet list on the detail page
+  "image": "assets/nirmax-er64.jpg",   // "" shows the category placeholder
+  "imageWidth": 620,
+  "imageHeight": 827
+}
+```
+
+`admin.html` (the admin page) reads and writes this same file: the Accessories section
+adds, edits, removes and marks items sold out, and uploads the photo to `assets/` with a
+unique name. Saving re-reads `catalog.json` first, so an edit made somewhere else (a
+commit, another device) is kept instead of being overwritten.
 
 Repair models are `#model-opts .opt` buttons with `data-model`; repair types are
 `#type-opts .opt` with `data-type`. The WhatsApp link is built in `script.js` from both.
