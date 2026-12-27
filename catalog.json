@@ -230,7 +230,39 @@
   {
    "slug": "iphone-13",
    "name": "iPhone 13",
-   "image": "assets/iphone-13.jpg",
+   "images": [
+    {
+     "src": "assets/iphone-13-1.jpg",
+     "w": 678,
+     "h": 452
+    },
+    {
+     "src": "assets/iphone-13-2.jpg",
+     "w": 653,
+     "h": 914
+    },
+    {
+     "src": "assets/iphone-13-3.jpg",
+     "w": 1200,
+     "h": 883
+    },
+    {
+     "src": "assets/iphone-13-4.jpg",
+     "w": 480,
+     "h": 640
+    },
+    {
+     "src": "assets/iphone-13-5.jpg",
+     "w": 600,
+     "h": 600
+    },
+    {
+     "src": "assets/iphone-13-6.jpg",
+     "w": 2048,
+     "h": 1452
+    }
+   ],
+   "image": "assets/iphone-13-1.jpg",
    "imageWidth": 678,
    "imageHeight": 452,
    "condition": "Like new",
