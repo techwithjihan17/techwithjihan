@@ -114,15 +114,15 @@
     {
      "size": "32",
      "prices": {
-      "good": 6999,
-      "premium": 7499
+      "good": 7498,
+      "premium": 7998
      }
     },
     {
      "size": "128",
      "prices": {
-      "good": 7999,
-      "premium": 8499
+      "good": 8498,
+      "premium": 8998
      }
     }
    ],
