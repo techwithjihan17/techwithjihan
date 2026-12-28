@@ -166,7 +166,17 @@
   function updateCatalog(mutate, message) {
     return readFile().then(function (fresh) {
       var data = fresh.data;
+      /* This form only edits "phones". Copy every other top-level key in the
+         fresh file across untouched, so a save can never drop a section the
+         form does not manage (accessories today, anything added later). */
+      var keep = {}, k;
+      for (k in data) {
+        if (k !== "phones" && k !== "updated" && Object.prototype.hasOwnProperty.call(data, k)) keep[k] = data[k];
+      }
       mutate(data);
+      for (k in keep) {
+        if (Object.prototype.hasOwnProperty.call(keep, k)) data[k] = keep[k];
+      }
       data.updated = new Date().toISOString().slice(0, 10);
       return api("/repos/" + OWNER + "/" + REPO + "/contents/" + CATALOG, {
         method: "PUT",
