@@ -413,13 +413,19 @@
   }
 
   /* ---------- render the phone grid from the catalog ---------- */
+  function defaultColourFor(phone, colours) {
+    var preferred = phone && phone.defaultColour;
+    return preferred && colours.indexOf(preferred) !== -1 ? preferred : (colours[0] || "");
+  }
+
   function cardHtml(phone) {
     var slug = phone.slug;
     var storages = storageList(phone);
     var colours = phone.colours || [];
     var from = lowestGood(phone);
     var price = from ? (phone.mrp ? rupees(from) : "From " + rupees(from)) : "";
-    var wa = waHref(phone.name, storages[0] ? storages[0].size + " GB" : "", colours[0] ? nice(colours[0]) : "", DEFAULT_GRADE);
+    var selectedColour = defaultColourFor(phone, colours);
+    var wa = waHref(phone.name, storages[0] ? storages[0].size + " GB" : "", selectedColour ? nice(selectedColour) : "", DEFAULT_GRADE);
     var out = '<article class="pcard" data-price="' + (from || 0) + '" data-storage="' +
       esc(storages.map(function (s) { return s.size; }).join(" ")) +
       '" data-colour="' + esc(colours.join(" ")) + '" data-cat="" data-slug="' + esc(slug) + '">';
@@ -631,6 +637,7 @@
       if (phone.standalone) return buildItem(phone);
       var storages = storageList(phone);
       var colours = phone.colours || [];
+      var selectedColour = defaultColourFor(phone, colours);
       var good = lowestGood(phone);
       var out = galleryHtml(phone);
       out += '<div class="pdetail__body">';
@@ -660,8 +667,8 @@
       if (colours.length) {
         out += '<div class="pdetail__group"><h2>Colour</h2><div class="pdetail__opts" data-group="colour">';
         colours.forEach(function (c, i) {
-          out += '<button type="button" class="pdopt' + (i === 0 ? " is-on" : "") +
-            '" data-value="' + esc(c) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
+          out += '<button type="button" class="pdopt' + (c === selectedColour ? " is-on" : "") +
+            '" data-value="' + esc(c) + '" aria-pressed="' + (c === selectedColour ? "true" : "false") + '">' +
             '<span class="pdopt__dot" style="--dot:' + esc(DOTS[c] || "#cccccc") + '"></span>' +
             esc(nice(c)) + "</button>";
         });
@@ -700,7 +707,7 @@
       var hasOptions = storages.length > 0 || colours.length > 0;
       var state = {
         storage: storages[0] ? storages[0].size : "",
-        colour: colours[0] || "",
+        colour: defaultColourFor(phone, colours),
         condition: (hasOptions && !phone.mrp) ? DEFAULT_GRADE : ""
       };
       var cta = pane.querySelector("#pdetail-cta");
