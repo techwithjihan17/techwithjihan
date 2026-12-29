@@ -270,6 +270,16 @@
    "spec": "64 GB · A14 Bionic",
    "images": [
     {
+     "src": "assets/iphone-12-8.jpg",
+     "w": 500,
+     "h": 500
+    },
+    {
+     "src": "assets/iphone-12-5.jpg",
+     "w": 640,
+     "h": 640
+    },
+    {
      "src": "assets/iphone-12-1.jpg",
      "w": 678,
      "h": 452
@@ -285,24 +295,24 @@
      "h": 720
     },
     {
-     "src": "assets/iphone-12-4.jpg",
-     "w": 500,
-     "h": 500
+     "src": "assets/iphone-12-7.jpg",
+     "w": 739,
+     "h": 415
     },
     {
-     "src": "assets/iphone-12-5.jpg",
-     "w": 640,
-     "h": 640
+     "src": "assets/iphone-12-9.jpg",
+     "w": 900,
+     "h": 900
     },
     {
-     "src": "assets/iphone-12-6.jpg",
-     "w": 1200,
-     "h": 800
+     "src": "assets/iphone-12-10.jpg",
+     "w": 1440,
+     "h": 810
     }
    ],
-   "image": "assets/iphone-12-1.jpg",
-   "imageWidth": 678,
-   "imageHeight": 452,
+   "image": "assets/iphone-12-8.jpg",
+   "imageWidth": 500,
+   "imageHeight": 500,
    "condition": "Like new",
    "storages": [
     {
@@ -314,12 +324,14 @@
     }
    ],
    "colours": [
+    "black",
     "white",
-    "blue",
+    "red",
     "green",
+    "blue",
     "purple"
    ],
-   "intro": "The iPhone 12 is the model that brought 5G and the flat-edge design to the iPhone, and it still handles everyday apps, photos and video easily. This one is the 64 GB model, and we have it in white, blue, green and purple.",
+   "intro": "The iPhone 12 is the model that brought 5G and the flat-edge design to the iPhone, and it still handles everyday apps, photos and video easily. This one is the 64 GB model, and it is available in black, white, red, green, blue and purple.",
    "details": [
     "6.1-inch Super Retina XDR OLED display, 2532 x 1170, with Ceramic Shield glass on the front",
     "A14 Bionic chip - the same chip as the iPhone 12 Pro",
@@ -328,7 +340,8 @@
     "MagSafe on the back, for magnetic wireless charging and MagSafe cases and wallets",
     "Face ID, stereo speakers and IP68 water and dust resistance",
     "64 GB storage - battery health differs from phone to phone, so ask us for the number on the unit in stock"
-   ]
+   ],
+   "defaultColour": "white"
   },
   {
    "slug": "iphone-13",
