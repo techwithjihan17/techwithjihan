@@ -293,6 +293,11 @@
      "src": "assets/iphone-12-5.jpg",
      "w": 640,
      "h": 640
+    },
+    {
+     "src": "assets/iphone-12-6.jpg",
+     "w": 1200,
+     "h": 800
     }
    ],
    "image": "assets/iphone-12-1.jpg",
