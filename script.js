@@ -647,6 +647,7 @@
             "Storage or colour can also change the price.</p>";
         }
       }
+      if (phone.intro) out += '<p class="pdetail__intro">' + esc(phone.intro) + "</p>";
       if (storages.length) {
         out += '<div class="pdetail__group"><h2>Storage</h2><div class="pdetail__opts" data-group="storage">';
         storages.forEach(function (s, i) {
@@ -676,6 +677,13 @@
             '<span class="pdgrade__note">' + esc(g.note) + "</span></button>";
         });
         out += "</div></div>";
+      }
+      if (phone.details && phone.details.length) {
+        out += '<div class="pdetail__group"><h2>Details</h2><ul class="pdetail__details">';
+        phone.details.forEach(function (line) {
+          out += "<li>" + esc(line) + "</li>";
+        });
+        out += "</ul></div>";
       }
       out += '<a class="btn btn--wa pdetail__cta" id="pdetail-cta" href="#">Ask on WhatsApp</a>';
       out += '<a class="pdetail__call" href="tel:+917439096206">Or call the shop: +91 74390 96206</a>';

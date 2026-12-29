@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "note": "Prices in rupees: one entry per storage, each with Good and Premium. null means ask on WhatsApp.",
  "phones": [
   {
@@ -262,6 +262,67 @@
     "yellow",
     "purple",
     "red"
+   ]
+  },
+  {
+   "slug": "iphone-12",
+   "name": "iPhone 12",
+   "spec": "64 GB · A14 Bionic",
+   "images": [
+    {
+     "src": "assets/iphone-12-1.jpg",
+     "w": 678,
+     "h": 452
+    },
+    {
+     "src": "assets/iphone-12-2.jpg",
+     "w": 480,
+     "h": 396
+    },
+    {
+     "src": "assets/iphone-12-3.jpg",
+     "w": 1280,
+     "h": 720
+    },
+    {
+     "src": "assets/iphone-12-4.jpg",
+     "w": 500,
+     "h": 500
+    },
+    {
+     "src": "assets/iphone-12-5.jpg",
+     "w": 640,
+     "h": 640
+    }
+   ],
+   "image": "assets/iphone-12-1.jpg",
+   "imageWidth": 678,
+   "imageHeight": 452,
+   "condition": "Like new",
+   "storages": [
+    {
+     "size": "64",
+     "prices": {
+      "good": 18499,
+      "premium": 21499
+     }
+    }
+   ],
+   "colours": [
+    "white",
+    "blue",
+    "green",
+    "purple"
+   ],
+   "intro": "The iPhone 12 is the model that brought 5G and the flat-edge design to the iPhone, and it still handles everyday apps, photos and video easily. This one is the 64 GB model, and we have it in white, blue, green and purple.",
+   "details": [
+    "6.1-inch Super Retina XDR OLED display, 2532 x 1170, with Ceramic Shield glass on the front",
+    "A14 Bionic chip - the same chip as the iPhone 12 Pro",
+    "Two 12 MP rear cameras, wide and ultra wide, with Night mode and 4K video",
+    "5G, so it works on the 5G networks here",
+    "MagSafe on the back, for magnetic wireless charging and MagSafe cases and wallets",
+    "Face ID, stereo speakers and IP68 water and dust resistance",
+    "64 GB storage - battery health differs from phone to phone, so ask us for the number on the unit in stock"
    ]
   },
   {
