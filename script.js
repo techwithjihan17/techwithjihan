@@ -523,18 +523,22 @@
     /* Detail page for a non-catalog item (accessories): photo, name, spec,
        condition, price and the item's own WhatsApp link. No storage/colour/grade. */
     function buildItem(item) {
-      var out = '<div class="pdetail__media' + (item.image ? "" : " pdetail__media--empty") + '">';
-      out += item.image
-        ? '<img src="' + esc(item.image) + '" alt="' + esc(item.name) + ' at Tech With Jihan">'
-        : '<span class="pdetail__nophoto">Photo coming soon</span>';
-      out += "</div>";
+      var shots = (item.gallery && item.gallery.length) ? item.gallery : (item.image ? [item.image] : []);
+      var out = shots.length
+        ? galleryHtml({ name: item.name, images: shots.map(function (src) { return { src: src }; }) })
+        : '<div class="pdetail__media pdetail__media--empty"><span class="pdetail__nophoto">Photo coming soon</span></div>';
       out += '<div class="pdetail__body">';
       out += '<h1 class="pdetail__name">' + esc(item.name) + "</h1>";
       if (item.soldOut) out += '<p class="pdetail__soldout">Sold out</p>';
       if (item.intro) out += '<p class="pdetail__intro">' + esc(item.intro) + "</p>";
       if (item.price) {
         out += '<div class="pdetail__price">' + rupees(item.price) + "</div>";
-        out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
+        if (item.mrp && item.mrp > item.price) {
+          out += '<p class="pdetail__mrp">MRP <s>' + rupees(item.mrp) + "</s>" +
+            '<span class="pdetail__off">' + pctOff(item.mrp, item.price) + "% off</span></p>";
+        } else {
+          out += '<p class="pdetail__gradeline">' + (item.soldOut ? "Last price" : "Price at the shop") + "</p>";
+        }
       }
       if (item.spec) out += '<p class="pdetail__spec">' + esc(item.spec) + "</p>";
       if (item.condition) out += '<p class="pdetail__cond">' + esc(item.condition) + "</p>";
@@ -781,6 +785,8 @@
           spec: (card.querySelector(".pcard__spec") || {}).textContent || "",
           condition: (card.querySelector(".pcard__cond") || {}).textContent || "",
           price: Number(card.getAttribute("data-price")) || null,
+          mrp: Number(card.getAttribute("data-mrp")) || null,
+          gallery: (card.getAttribute("data-gallery") || "").split("|").filter(function (t) { return t !== ""; }),
           soldOut: !!(tagEl && /sold\s*out/i.test(tagEl.textContent || "")),
           ctaHref: waLink ? waLink.getAttribute("href") : "",
           intro: card.getAttribute("data-intro") || "",
@@ -894,3 +900,4 @@
     tipClose.addEventListener("click", function () { tip.hidden = true; });
   }
 })();
+
