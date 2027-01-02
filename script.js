@@ -571,7 +571,10 @@
       var out = '<div class="pdetail__gallery">';
       out += '<div class="pdetail__media pdetail__media--frame">' +
         '<button type="button" class="pdetail__zoom" id="pdetail-zoom" aria-label="Open larger photo">' +
-        '<img id="pdetail-photo" src="' + esc(photos[0].src) + '" alt="' + alt + '"></button>';
+        '<img id="pdetail-photo" src="' + esc(photos[0].src) + '" alt="' + alt + '"></button>' +
+        '<button type="button" class="pdetail__nav pdetail__nav--prev" id="pdetail-prev" aria-label="Previous photo">‹</button>' +
+        '<button type="button" class="pdetail__nav pdetail__nav--next" id="pdetail-next" aria-label="Next photo">›</button>' +
+        '<span class="pdetail__count" id="pdetail-count">1 / ' + photos.length + '</span>';
       out += "</div>";
       out += '<div class="pdetail__thumbs" role="tablist" aria-label="Product photos">';
       for (var i = 0; i < photos.length; i++) {
@@ -620,17 +623,60 @@
       if (!root) return;
       var main = root.querySelector("#pdetail-photo");
       var thumbs = root.querySelectorAll(".pthumb");
-      for (var i = 0; i < thumbs.length; i++) {
-        thumbs[i].addEventListener("click", function () {
-          if (!main) return;
-          main.src = this.getAttribute("data-src");
-          for (var j = 0; j < thumbs.length; j++) {
-            var on = thumbs[j] === this;
-            thumbs[j].classList.toggle("is-on", on);
-            thumbs[j].setAttribute("aria-selected", on ? "true" : "false");
+      var count = root.querySelector("#pdetail-count");
+      var prev = root.querySelector("#pdetail-prev");
+      var next = root.querySelector("#pdetail-next");
+      var current = 0;
+
+      function show(n) {
+        if (!main || !thumbs.length) return;
+        current = ((n % thumbs.length) + thumbs.length) % thumbs.length;
+        main.src = thumbs[current].getAttribute("data-src");
+        if (count) count.textContent = (current + 1) + " / " + thumbs.length;
+        for (var j = 0; j < thumbs.length; j++) {
+          var on = j === current;
+          thumbs[j].classList.toggle("is-on", on);
+          thumbs[j].setAttribute("aria-selected", on ? "true" : "false");
+        }
+        var strip = thumbs[current].parentNode;
+        if (strip && strip.scrollTo) {
+          var left = thumbs[current].offsetLeft - strip.offsetLeft;
+          if (left < strip.scrollLeft ||
+              left + thumbs[current].offsetWidth > strip.scrollLeft + strip.clientWidth) {
+            strip.scrollTo({ left: left - 12, behavior: "smooth" });
           }
-        });
+        }
       }
+
+      for (var i = 0; i < thumbs.length; i++) {
+        (function (btn, idx) {
+          btn.addEventListener("click", function () { show(idx); });
+        })(thumbs[i], i);
+      }
+      if (prev) prev.addEventListener("click", function () { show(current - 1); });
+      if (next) next.addEventListener("click", function () { show(current + 1); });
+
+      /* swipe the main photo left/right on a phone */
+      var frame = root.querySelector(".pdetail__media--frame");
+      if (frame) {
+        var x0 = null, y0 = null;
+        frame.addEventListener("touchstart", function (ev) {
+          if (!ev.touches || ev.touches.length !== 1) { x0 = null; return; }
+          x0 = ev.touches[0].clientX;
+          y0 = ev.touches[0].clientY;
+        }, { passive: true });
+        frame.addEventListener("touchend", function (ev) {
+          if (x0 === null) return;
+          var t = ev.changedTouches && ev.changedTouches[0];
+          var dx = t ? t.clientX - x0 : 0;
+          var dy = t ? t.clientY - y0 : 0;
+          x0 = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            show(dx < 0 ? current + 1 : current - 1);
+          }
+        }, { passive: true });
+      }
+
       var zoom = root.querySelector("#pdetail-zoom");
       if (zoom && main) {
         zoom.addEventListener("click", function () { lightboxOpen(main.src, main.alt); });
