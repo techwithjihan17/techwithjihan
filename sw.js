@@ -4,7 +4,7 @@
    Pages and prices are fetched fresh whenever there is a network; the cached
    copy is only the fallback. Bump CACHE when the shell files change. */
 
-var CACHE = "twj-shell-v6";
+var CACHE = "twj-shell-v7";
 var SHELL = [
   "/techwithjihan/",
   "/techwithjihan/index.html",
