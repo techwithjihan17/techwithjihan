@@ -576,7 +576,21 @@
   <div class="pdetail__scroll" id="pdetail-body"></div>
 </div>
 
-<script src="script.js?v=6" defer></script>
+<script>
+      /* the iPhone 13 cover was renamed to 13 / 14 / 15; keep the old link working */
+      (function () {
+        var oldSlug = "#/p/iphone-13-magsafe-back-cover";
+        var newSlug = "#/p/iphone-13-14-15-magsafe-back-cover";
+        function fix() {
+          if (location.hash === oldSlug) {
+            location.replace(location.pathname + location.search + newSlug);
+          }
+        }
+        window.addEventListener("hashchange", fix);
+        fix();
+      })();
+    </script>
+    <script src="script.js?v=6" defer></script>
 </body>
 </html>
 
