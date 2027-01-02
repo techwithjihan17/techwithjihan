@@ -1159,3 +1159,13 @@ body.lightbox-open { overflow: hidden; }
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* ---------- filter chips on a phone ----------
+   The category row scrolled sideways, so "Back covers" sat off the screen and
+   looked missing. Let the chips wrap onto a second row instead. */
+@media (max-width: 859px) {
+  .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
